@@ -28,8 +28,9 @@ Run `./test.sh` before committing. It discovers every tracked `test-*.sh`,
 prints one result per suite and shows the output of failing suites.
 `./test.sh --list` lists suites without running them. A behaviour change
 ships with a test that fails without it; prove that by reverting the change
-in a scratch copy before asking for review. The pre-commit hook runs the same
-checks against a private export of the staged tree.
+in a scratch copy before asking for review. Pre-commit checks staged
+whitespace and shell syntax; CI runs the full suite. Set
+`HARNESS_FULL_PRE_COMMIT=1` to test a private export of the staged tree.
 
 Scripts use `#!/usr/bin/env bash` and `set -euo pipefail`; tests use
 `set -uo pipefail`; the Agent-tool guard hook alone is POSIX `sh`. Target
