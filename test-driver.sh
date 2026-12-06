@@ -39,7 +39,7 @@ case "$*" in
   *) exec "$TEST_DRIVER_GIT" "$@" ;;
 esac
 SH
-chmod +x -- "$tmp/bin/git"
+chmod +x "$tmp/bin/git"
 for arg in '' --list; do
   if PATH="$tmp/bin:$PATH" bash "$tmp/clone/test.sh" ${arg:+"$arg"} > "$tmp/output" 2>&1; then
     no "empty suite list ($arg): driver must fail"
@@ -70,7 +70,7 @@ else no 'snapshot exports staged content, lists it as tracked, leaves the source
 git -C "$tmp" init -q --object-format=sha256 hash256 || exit 1
 hash_repo="$tmp/hash256"
 printf '#!/bin/sh\nexit 0\n' > "$hash_repo/run.sh"
-chmod +x -- "$hash_repo/run.sh"
+chmod +x "$hash_repo/run.sh"
 ln -s -- run.sh "$hash_repo/link"
 git -C "$hash_repo" add -- run.sh link || exit 1
 git -C "$hash_repo" update-index --split-index || exit 1
