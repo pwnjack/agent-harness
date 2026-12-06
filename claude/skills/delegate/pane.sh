@@ -248,12 +248,13 @@ elif [ "$kind" = codex ]; then
   # A model that cannot be determined is refused.
   launched=$model
   if [ -z "$launched" ]; then
-    launched=$(python3 -c '
-import sys, tomllib
-with open(sys.argv[1], "rb") as f: c = tomllib.load(f)
-p = c.get("profile")
-m = (c.get("profiles", {}).get(p, {}).get("model") if p else None) or c.get("model") or ""
-print(m if isinstance(m, str) else "")' "${CODEX_CONFIG:-${CODEX_HOME:-$HOME/.codex}/config.toml}" 2>/dev/null || true)
+    tool="${HARNESS_TOOL:-$here/../../../bin/harness-tool}"
+    if [ -x "$tool" ]; then
+      launched=$("$tool" codex-model "${CODEX_CONFIG:-${CODEX_HOME:-$HOME/.codex}/config.toml}" 2>/dev/null || true)
+    elif [ "${DELEGATE_EXPENSIVE:-}" != 1 ]; then
+      echo 'codex inherit needs bin/harness-tool (see README.md), or name a model alias' >&2
+      exit 2
+    fi
     [ -n "$launched" ] || [ "${DELEGATE_EXPENSIVE:-}" = 1 ] || {
       echo "codex $alias would run config.toml's model, which cannot be determined; name an alias" >&2; exit 2; }
   fi

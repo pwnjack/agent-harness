@@ -66,6 +66,23 @@ if bash -- "$repo/githooks/snapshot.sh" "$tmp/staged" "$tmp/export" > "$tmp/outp
   ok 'snapshot exports staged content, lists it as tracked, leaves the source alone'
 else no 'snapshot exports staged content, lists it as tracked, leaves the source alone'; cat -- "$tmp/output"; fi
 
+# SHA-256, split indexes, symlinks, and executable modes survive the export.
+git -C "$tmp" init -q --object-format=sha256 hash256 || exit 1
+hash_repo="$tmp/hash256"
+printf '#!/bin/sh\nexit 0\n' > "$hash_repo/run.sh"
+chmod +x -- "$hash_repo/run.sh"
+ln -s -- run.sh "$hash_repo/link"
+git -C "$hash_repo" add -- run.sh link || exit 1
+git -C "$hash_repo" update-index --split-index || exit 1
+exported="$tmp/hash-export/worktree"
+if bash -- "$repo/githooks/snapshot.sh" "$hash_repo" "$tmp/hash-export" > "$tmp/output" 2>&1 \
+   && [ "$(git -C "$exported" rev-parse --show-object-format)" = sha256 ] \
+   && [ "$(git -C "$exported" show :link)" = run.sh ] \
+   && [ -L "$exported/link" ] && [ -x "$exported/run.sh" ] \
+   && cmp -s -- "$hash_repo/run.sh" "$exported/run.sh"; then
+  ok 'snapshot preserves SHA-256 split index, symlinks and executable files'
+else no 'snapshot lost SHA-256, split index, symlinks or modes'; cat -- "$tmp/output"; fi
+
 # Exercise the real hook, with a tiny snapshot stand-in and a failing git read.
 mkdir -p -- "$tmp/clone/githooks"
 cp -- "$repo/githooks/pre-commit" "$tmp/clone/githooks/pre-commit"
