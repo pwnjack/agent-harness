@@ -29,8 +29,8 @@
   the reviewer.
 - **One review per change.** `build` checks each task itself and commits it;
   `review` runs once, on the finished change; a task the plan marks risky
-  has its risks named for that reviewer. For a stacked PR it uses that PR's base, not the default
-  branch; the whole stack is a separate review scope. A standalone review
+  has its risks named for that reviewer. For a stacked PR it uses that PR's
+  base, not the default branch; the whole stack is a separate review scope. A standalone review
   reports findings without changing the code or PR unless fixes are explicitly
   requested. A review called by `build` still fixes blockers within approved
   scope. The delegated reviewer only reports findings in either case.

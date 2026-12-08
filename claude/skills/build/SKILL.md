@@ -27,18 +27,17 @@ nothing is pushed or merged unasked.
 
 ## 2. Each task, in order
 
-1. **Do it** yourself when it is small or needs this conversation;
-   otherwise hand it off with the `delegate` skill, the plan file and task
-   number (or the approved step and its check) in the brief. Tasks the plan
-   marks independent may run in parallel, merged in plan order.
+1. **Do it** yourself, or hand it off with the `delegate` skill when that
+   pays: a self-contained task in a fresh context, or tasks the plan marks
+   independent, run in parallel and merged in plan order. The brief names
+   the plan file and task number (or the approved step and its check).
 2. **Check it**: its Check passes, and the diff does the whole task and
    nothing else.
 3. **Commit it**, chained to the check, one commit per task in the
    project's message style.
 
-Don't pause between tasks to report or ask to continue; stop only for a plan
-change, a failure you cannot fix, or an approval (push, merge, an expensive
-model).
+Don't pause between tasks to report or ask; stop only for a plan change, a
+failure you cannot fix, or an approval (push, merge, an expensive model).
 
 When the plan turns out wrong (a missing place, a Check that cannot pass),
 or you would build a detail differently, stop and fix the plan with the

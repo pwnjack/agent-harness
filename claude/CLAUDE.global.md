@@ -96,9 +96,9 @@ Always:
 
 ## Verification
 
-Done means the checks pass on the finished work and you ran them: a worker's
-test claims are not evidence. Chain a commit to its checks with `&&`. Run
-steps as the user will or mark them untested.
+Done means you ran the checks on the finished work and they passed; a
+worker's claims are not evidence. A commit waits on each check's own exit
+status (`&&`). Run steps as the user will or mark them untested.
 
 ## Learning
 
