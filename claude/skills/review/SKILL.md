@@ -1,6 +1,6 @@
 ---
 name: review
-description: One blind review of a change by the other model family against its spec or plan, then fix what holds. Use for "review this", "review the branch", "get codex to review", "lean review", /review, when the build skill reaches its review step, and before reporting any non-trivial change done.
+description: One blind cross-family review against the spec or plan. Use for "review this", "review the branch", "get codex to review", "lean review", /review, the build review step, and before calling non-trivial work done. Standalone reviews report; build reviews fix in scope.
 ---
 
 # Review
@@ -48,11 +48,12 @@ open it as a draft.
 
 The goal, the acceptance criteria (the spec or plan path; with no file, the
 three scope lines from the `build` skill, written out), what to review as
-above, the checks the reviewer may run, and this line. Never the
-implementer's report or test claims.
+above, the checks the reviewer may run, and the instructions below. Never
+the implementer's report or test claims.
 
 > Read `~/.claude/harness/claude/skills/review/rubric.md` and follow it.
-> Report findings only; do not edit any file.
+> Report findings only; do not edit any file or post, approve or modify a PR.
+> This applies even when the caller is authorised to fix findings.
 
 Run it as role `review` through the `delegate` skill.
 
@@ -62,8 +63,11 @@ A finding is not approval to change the agreed plan or extend the scope.
 Apply the `build` skill's plan correction and approval rule before fixing it.
 
 1. Check every finding against the code yourself and drop what does not hold.
-2. Fix every `must` that holds, and every gap against the spec or plan. A fix
-   follows the lazy rules: root cause, smallest change, its test.
+2. A standalone review (including `/review`) reports only: no edits, commits,
+   pushes or PR changes. Fix only what the user explicitly asks you to fix.
+   For a review called by `build`, fix every `must` that holds and every gap
+   against the spec or plan within approved scope. A fix follows the lazy
+   rules: root cause, smallest change, its test.
 3. For each required check, reuse the latest applicable result only if it
    passed: you must have run the same command yourself on the same resulting
    tree, with unchanged test inputs and environment, and no fresh run
@@ -71,10 +75,12 @@ Apply the `build` skill's plan correction and approval rule before fixing it.
    and rerun the affected checks; never hide a failure behind an older pass.
    Worker claims do not count; required CI still runs. A fix that changed
    the design goes back to the same reviewer once; anything smaller does not.
-4. Tell the user once: what was found, what held, what you fixed, and the
-   remaining `should` and `nice` findings with the rubric's numbers, so they
-   can pick ("fix 2 and 5").
-5. Log the yield, one line:
+4. Tell the user once: what was found, what held, what you fixed (if any),
+   and the remaining findings with the rubric's numbers, so they can pick
+   ("fix 2 and 5"). Posting a PR review, approving or merging requires
+   explicit authorisation.
+5. Log the yield only when authorised to fix findings. Report-only reviews
+   do not write a log. Use one line:
 
    ```bash
    state=${XDG_STATE_HOME:-$HOME/.local/state}; mkdir -p "$state"

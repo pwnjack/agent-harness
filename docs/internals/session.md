@@ -29,7 +29,10 @@
 - **One review per change.** `build` checks each task itself and commits it;
   `review` runs once on the requested diff, and earlier only on a task the
   plan marks risky. For a stacked PR it uses that PR's base, not the default
-  branch; the whole stack is a separate review scope.
+  branch; the whole stack is a separate review scope. A standalone review
+  reports findings without changing the code or PR unless fixes are explicitly
+  requested. A review called by `build` still fixes blockers within approved
+  scope. The delegated reviewer only reports findings in either case.
 - **Wrap-up is cleanup, not a report.** It verifies the final state,
   inventories what the session created (panes, briefs and reports, scratchpad
   and mockup files, servers and stacks, worktrees, branches), removes only

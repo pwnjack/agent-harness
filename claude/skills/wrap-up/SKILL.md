@@ -7,10 +7,10 @@ description: Close a session - verify the final state, remove what the session c
 
 A wrap-up is a cleanup task that ends in a report, not a status report that
 ends in suggestions. When it finishes, everything this session created and
-no longer needs is gone, the tree is clean and synced, and the next session
-can start from memory alone. Run it only as the orchestrator in the main
-checkout; a leaf worker or a worktree session reports what it would clean
-instead. Nothing is pushed or merged that the user has not asked for.
+no longer needs is gone where safe, and the report says whether the tree
+is clean and synced. Run it only as the orchestrator in the main checkout;
+a leaf worker or a worktree session reports what it would clean instead.
+Nothing is pushed or merged that the user has not asked for.
 
 ## Steps, in order
 
@@ -19,7 +19,8 @@ server, worktree or branch) skips steps 2 to 4. A resumed or compacted
 session cannot know that, and skips none.
 
 1. **Verify the final state.** `git status --short` shows what is
-   uncommitted; `git log --oneline @{upstream}..` shows what is unpushed.
+   uncommitted. Check the current branch and main against their live
+   upstreams as described below, not against cached remote-tracking refs.
    Run required checks unless their results meet the `review` skill's
    verification rule; do not start a review. List unresolved failures,
    checks you could not run, and unmerged or unpushed work under pending.
@@ -34,7 +35,7 @@ session cannot know that, and skips none.
    | Scratchpad and mockup files | the session's scratchpad directory and any mockup directory it served |
    | Servers and local stacks | `ss -ltnp` for listeners; the launch output for PIDs |
    | Worktrees | `git worktree list` |
-   | Branches | `git branch --merged <main>` locally; `git branch -r --merged <main>` on origin; only branches this session created |
+   | Branches | `git branch --merged <main>` for local candidates; only branches this session created; verify against live main as below |
 
 3. **Clean up**, only what this session made:
    - Panes: `herdr pane close <pane>` for finished worker panes. Another
@@ -50,17 +51,23 @@ session cannot know that, and skips none.
      --ignored` there (a copy of an environment file or any other file this
      session put there goes with the worktree; a unique uncommitted change
      stays, with the worktree, and is listed under pending); `git worktree
-     remove` it; then `git branch -d` each merged branch it created, `git
-     push origin --delete` its remote copy, and `git remote prune origin`. A
-     branch still checked out in a worktree cannot be deleted, which is why
-     the worktree goes first. Unmerged branches, other people's branches and
-     stashes you did not create stay.
+     remove` it; then `git branch -d` each merged branch it created only if
+     the live main tip is proven to contain the branch tip. A branch still
+     checked out in a worktree cannot be deleted, which is why the worktree
+     goes first. Keep branches whose merge state cannot be proved. This
+     check does not authorise remote deletion; even if separately authorised,
+     keep the remote branch unless its live tip is proven merged and deletion
+     is guarded against the tip changing. Unmerged branches, other people's
+     branches and stashes you did not create stay.
    - An item that stays gets a reason in the report: a gitignored mockup a
      spec refers to, a worktree the user asked to keep, a stack with data.
-4. **Confirm.** The tree is clean, the current branch and the main branch
-   match their origin copies, apart from unpushed commits listed under
-   pending, and no worker pane or server of this session is left. Show the
-   commands and their output; a claim without output is not confirmation.
+4. **Confirm.** Check that the tree is clean and no worker pane or server of
+   this session is left. Report whether the current branch and main matched
+   their upstreams at the time checked. Reuse this session's live result for
+   unchanged refs if cleanup didn't affect the comparison; check any newly
+   needed or affected refs live. List outstanding work and unknowns under
+   pending. Show the commands and their output; a claim without output is
+   not confirmation.
 5. **Record.** Run the `handover` skill; it writes nothing when nothing
    passes on.
 6. **Learn.** Run the `learn` skill for every correction, defect or harness
@@ -69,3 +76,34 @@ session cannot know that, and skips none.
 7. **Report** in three parts: removed, kept and why, pending (for the user
    or the next session). Nothing in the pending part is a cleanup you could
    have done.
+
+## Check live upstreams
+
+For each local branch, use its configured upstream remote and full remote ref
+(`branch.<name>.remote` and `branch.<name>.merge`), not an assumed `origin` or
+a cached `refs/remotes/*` value. A detached HEAD, missing or ambiguous
+upstream, or a local-only upstream (remote `.`) means unknown.
+
+Query the configured remote with Git's normal credentials, grouping all refs
+needed for that remote in one read-only call:
+
+```bash
+git ls-remote --refs -- "$remote" "$upstream_ref" # add other full refs as needed
+```
+
+Use only output rows whose tab-separated ref field exactly matches the
+requested full ref. If the lookup fails or a ref is missing from the result,
+report that branch's sync as unknown and say why. Never fall back to a
+remote-tracking ref. The check does not fetch, push, merge or delete.
+
+Compare the returned object ID with the local branch tip from
+`git rev-parse --verify "refs/heads/$branch"`. Equal IDs mean matched at the
+time of the check. Different IDs mean not synced; if both commits and the
+history are available locally, use `git rev-list --left-right --count
+"$local_oid...$remote_oid"` for ahead/behind counts. If the history is
+unavailable or incomplete, do not claim a direction or count.
+
+For branch cleanup, compare each tip you would remove against the live
+upstream tip of main: only a successful `git merge-base --is-ancestor
+"$candidate_oid" "$main_remote_oid"` proves it is merged. A missing object,
+failed lookup or inconclusive result means keep it and report why.
