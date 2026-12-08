@@ -50,11 +50,15 @@ session cannot know that, and skips none.
      inspect each worktree of this session with `git status --short
      --ignored` there (a copy of an environment file or any other file this
      session put there goes with the worktree; a unique uncommitted change
-     stays, with the worktree, and is listed under pending); `git worktree
-     remove` it; then `git branch -d` each merged branch it created, `git
-     push origin --delete` its remote copy, and `git remote prune origin`. A
-     branch still checked out in a worktree cannot be deleted, which is why
-     the worktree goes first. Unmerged branches, other people's branches and
+     stays, with the worktree, and is listed under pending; so does a
+     detached worktree whose commit no branch holds, which `git for-each-ref
+     --contains HEAD refs/heads refs/remotes` printing nothing there shows);
+     `git worktree remove` it; then, for each merged branch it created, note
+     its tip (`sha=$(git rev-parse <branch>)`), `git branch -d` it, and
+     delete its remote copy only if that still points there: `git push
+     --force-with-lease=<branch>:$sha origin --delete <branch>` refuses
+     when someone pushed to it since. A branch still checked out in a
+     worktree cannot be deleted, which is why the worktree goes first. Unmerged branches, other people's branches and
      stashes you did not create stay.
    - An item that stays gets a reason in the report: a gitignored mockup a
      spec refers to, a worktree the user asked to keep, a stack with data.
