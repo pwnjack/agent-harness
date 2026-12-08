@@ -12,7 +12,8 @@ esac
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 cd "$repo" || exit 1
 tmp=$(mktemp -d) || exit 1
-trap 'rm -rf -- "$tmp"' EXIT
+# Stop running suites before their homes go, on any exit or interrupt.
+trap 'kill ${pids[@]+"${pids[@]}"} 2>/dev/null; wait; rm -rf -- "$tmp"' EXIT
 git ls-files -z -- '*test-*.sh' > "$tmp/suites" || exit 1
 if [ ! -s "$tmp/suites" ]; then
   echo 'no test suites found' >&2
@@ -26,10 +27,8 @@ if "$list"; then
 fi
 
 # Keep every suite away from machine state, even if it calls setup.sh.
-export HOME="$tmp/home" CLAUDE_CONFIG_DIR="$tmp/claude" CODEX_HOME="$tmp/codex"
-export XDG_STATE_HOME="$tmp/state" XDG_CONFIG_HOME="$tmp/config"
 unset HERDR_CONFIG_PATH HERDR_PANE_ID HERDR_SOCKET_PATH HARNESS_ROLE HARNESS_SIDEBAR_SYNC
-mkdir -p -- "$HOME" "$CLAUDE_CONFIG_DIR" "$CODEX_HOME" "$XDG_STATE_HOME" "$XDG_CONFIG_HOME" "$tmp/bin" || exit 1
+mkdir -p -- "$tmp/bin" || exit 1
 for command in systemctl uname gh ssh-add; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$tmp/bin/$command" || exit 1
 done
@@ -40,12 +39,25 @@ export PATH="$tmp/bin:$PATH"
 fail=0
 ok() { printf 'ok   %s\n' "$1"; }
 no() { printf 'FAIL %s\n' "$1"; fail=1; }
+# Suites run at once, each in its own home below, and report in suite order.
+n=0 suites=() pids=()
 while IFS= read -r -d '' suite; do
-  if bash -- "$suite" > "$tmp/output" 2>&1; then
-    ok "$suite"
-  else
-    no "$suite"
-    cat -- "$tmp/output"
-  fi
+  n=$((n + 1)) suites+=("$suite")
+  (
+    home="$tmp/$n"
+    export HOME="$home/home" CLAUDE_CONFIG_DIR="$home/claude" CODEX_HOME="$home/codex"
+    export XDG_STATE_HOME="$home/state" XDG_CONFIG_HOME="$home/config"
+    mkdir -p -- "$HOME" "$CLAUDE_CONFIG_DIR" "$CODEX_HOME" "$XDG_STATE_HOME" "$XDG_CONFIG_HOME" &&
+      exec bash -- "$suite"
+  ) > "$tmp/$n.out" 2>&1 &
+  pids+=("$!")
 done < "$tmp/suites"
+for ((i = 0; i < n; i++)); do
+  if wait "${pids[$i]}"; then
+    ok "${suites[$i]}"
+  else
+    no "${suites[$i]}"
+    cat -- "$tmp/$((i + 1)).out"
+  fi
+done
 exit "$fail"

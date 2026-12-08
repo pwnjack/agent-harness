@@ -4,7 +4,8 @@
 
 - **One loop, four steps.** `design` (brainstorm, `grill`, spec),
   `write-plan`, `build`, `review`. Work takes the lightest entry that
-  fits: none when it is trivial, `build` when it is small, `write-plan` when
+  fits: none when it is trivial, `build` when it is small or the user
+  approved its steps, `write-plan` when
   it is decided but takes more than three lines of scope, and `design` for
   the rest, where more than one approach is sound and a wrong guess would
   cost real rework. The global instructions hold that rule, the three

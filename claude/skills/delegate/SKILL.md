@@ -5,8 +5,8 @@ description: Hand implementation, review or exploration to another model (Claude
 
 # Delegate
 
-Do trivial work, and ambiguous or architectural work, yourself. Hand off what
-a brief can fully describe.
+Do trivial, ambiguous and architectural work yourself. Hand off what a brief
+can fully describe.
 
 ## Who
 
@@ -27,9 +27,8 @@ not a rule; a model or effort the user names wins.
   `xhigh` and Opus stops. If that falls short too, stop and tell the user.
 - Only the names in the table run freely. Any other (`fable`, `astra`,
   anything new) runs only when the user asks for it by name, or says yes to
-  the `fable` proposal the global instructions allow when stuck, and
-  `pane.sh` refuses it without `DELEGATE_EXPENSIVE=1`. Never effort `max` or
-  `ultra`.
+  the `fable` proposal the global instructions allow when stuck; `pane.sh`
+  refuses it without `DELEGATE_EXPENSIVE=1`. Never effort `max` or `ultra`.
 
 ## The brief
 
@@ -50,8 +49,8 @@ where to look.
 
 A worker leaves its changes uncommitted; you commit after checking them.
 Codex's sandbox blocks some sockets and the network: install dependencies and
-fetch data first, name any check that cannot pass in the sandbox, and run
-that check yourself afterwards.
+fetch data first, and name any check that cannot pass there, to run yourself
+afterwards.
 
 ## Running it
 
@@ -64,11 +63,9 @@ tool. With `run_in_background: true`:
 
 Role is `impl`, `review`, `explore` or `fix`. Task is one or two `a-z0-9-`
 words naming the work, the same for an implementer and its reviewer; the pane
-is named `<role>-<model>-<task>`.
-
-The script prints one verdict line, then the report or the worker's screen,
-then a `next:` line. Do what `next:` says. Report the model and effort from
-the verdict line.
+is `<role>-<model>-<task>`. The script prints a verdict line, the report or
+the worker's screen, then a `next:` line: do what `next:` says, and report
+the model and effort from the verdict line.
 
 For a fix round on the same worker, launch it with `DELEGATE_KEEP=1`, write
 the findings to a file and run `pane.sh --resume <pane> <file>`. After two
@@ -77,11 +74,11 @@ rounds, start a fresh worker one step up.
 Outside Herdr, use a worker interface the current session already provides
 and permits (in Claude, the Agent tool for Claude workers). Start the worker
 without conversation history; pass the same brief and keep the leaf rule.
-Do not start a pane or install a worker tool. If the worker the user required
-is unavailable, report it and ask before substituting. If delegation was
-optional, work directly only within the assigned role (explore stays
-read-only). For independent review, follow the unavailable case in the
-`review` skill.
+Do not start a pane or install a worker tool. If the worker the user
+required is unavailable, report it and ask before substituting. If
+delegation was optional, work directly only within the assigned role
+(explore stays read-only). An independent review follows the `review`
+skill's unavailable case.
 
 ## After any worker
 

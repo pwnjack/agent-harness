@@ -69,12 +69,11 @@ applies to you, and:
 
 `design` (brainstorm, `grill`, spec) → `write-plan` → `build` → `review`
 
-Work enters at the first of these that fits; each skill ends by naming the
-next.
+Work enters at the first of these that fits.
 
 - Trivial (a one-line fix, a rename, a config tweak): no loop. Do it, verify
   it.
-- Small (a bug fix, a contained change): `build`.
+- Small (a bug fix, a contained change), or steps the user approved: `build`.
 - Decided, but more than three lines of scope: `write-plan`.
 - Anything else (more than one sound approach, real rework if you guess
   wrong): `design`.

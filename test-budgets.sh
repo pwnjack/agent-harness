@@ -3,6 +3,9 @@
 set -uo pipefail
 
 BUDGET_GLOBAL=5294
+BUDGET_SKILLS='build/SKILL.md:2900 delegate/SKILL.md:4000 design/SKILL.md:2300
+grill/SKILL.md:1900 handover/SKILL.md:2400 learn/SKILL.md:2800 review/SKILL.md:3900
+wrap-up/SKILL.md:3800 write-plan/SKILL.md:2100 review/rubric.md:3800'
 EXEMPT='claude/statusline.sh claude/hooks/test-agent-guard.sh claude/skills/delegate/pane.sh claude/skills/delegate/test-delegate.sh'
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 1
@@ -26,6 +29,13 @@ budget() {
 }
 budget "${BUDGET_FILE_CLAUDE:-$repo/claude/CLAUDE.global.md}" "$BUDGET_GLOBAL" \
   "budget: CLAUDE.global.md <= $BUDGET_GLOBAL"
+# Every skill and the rubric has one; a fix that grows a file deletes elsewhere.
+for f in "$repo"/claude/skills/*/SKILL.md "$repo/claude/skills/review/rubric.md"; do
+  rel=${f#"$repo/claude/skills/"} limit=
+  for entry in $BUDGET_SKILLS; do [ "${entry%:*}" = "$rel" ] && limit=${entry##*:}; done
+  if [ -n "$limit" ]; then budget "$f" "$limit" "budget: $rel <= $limit"
+  else no "budget: $rel has no budget in BUDGET_SKILLS"; fi
+done
 
 # This is a textual guard, not a shell parser; diagnostics retain file and line.
 # The sed hex-escape arm (an odd run of backslashes before x, so an escaped
