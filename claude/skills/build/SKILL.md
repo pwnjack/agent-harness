@@ -8,17 +8,19 @@ description: Implement a decided change, an approved plan task by task or a smal
 From a decided change to a reviewed branch. With a plan, follow it. With
 none, the request is the plan when its scope fits in three lines: say them
 (what changes, where, how it is checked) and start. They stand in for the
-plan and for the spec's Acceptance below.
+plan and for the spec's Acceptance below, and so do steps the user approved
+in this conversation.
 
 - A bug whose cause is not known: find the cause before the three lines.
 - A detail the request leaves open: take the smallest reading and name it in
   those lines. Ask first only when a wrong guess cannot be undone.
-- More than three lines: the `write-plan` skill first. More than one sound
+- More than three lines and no approved steps: the `write-plan` skill first. More than one sound
   approach and real rework if you guess wrong: the `design` skill first.
 
 ## 1. Branch
 
-Work on a branch off the project's integration branch, never on it. Use a
+Work on a branch off the project's integration branch (`main` unless the
+project names another), never on it. Use a
 worktree only when another session shares the checkout or tasks run in
 parallel. Running this skill is the user's yes to commit on that branch;
 nothing is pushed or merged unasked.

@@ -10,7 +10,8 @@ carry out. The plan is appended to the spec's file under `## Plan`, so the
 reviewer reads one file. No spec, because nothing was left to design: write
 the plan alone in `docs/specs/<slug>.md`, or where the project keeps its
 specs, under a two-line goal that stands in for the spec below. A scope that
-fits in three lines needs no plan: the `build` skill.
+fits in three lines, or steps the user approved, needs no plan: the `build`
+skill.
 
 ## 1. Scope
 

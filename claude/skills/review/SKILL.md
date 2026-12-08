@@ -46,7 +46,7 @@ status alone, and open any PR you are asked for as a draft.
 ## The brief
 
 The goal, the acceptance criteria (the spec or plan path; with no file, the
-three scope lines from the `build` skill, written out), what to review as
+three scope lines from the `build` skill or the approved steps, written out), what to review as
 above, the checks the reviewer may run, and the instructions below. Never
 the implementer's report or test claims.
 
@@ -54,6 +54,12 @@ the implementer's report or test claims.
 > Report findings only; do not edit any file or post, approve or modify a PR.
 
 Run it as role `review` through the `delegate` skill.
+
+## Lean review
+
+When the user asks for a lean or simplify review of existing code, send the
+same rubric as task `lean` or `lean-<area>`, name the files or folders and
+"lean review" in the brief, and fix nothing until the user picks.
 
 ## Then
 
@@ -79,12 +85,6 @@ Run it as role `review` through the `delegate` skill.
    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(date +%F)" "$(basename "$PWD")" <model>-<effort> <found> <held> <fixed> \
      >> "$state/harness-reviews.tsv"
    ```
-
-## Lean review
-
-When the user asks for a lean or simplify review of existing code, send the
-same rubric as task `lean` or `lean-<area>`, name the files or folders and
-"lean review" in the brief, and fix nothing until the user picks.
 
 Next: back to `build` for what the user picked, else the user's merge
 decision or the next change. At the session's end: the `wrap-up` skill.

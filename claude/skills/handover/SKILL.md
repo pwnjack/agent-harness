@@ -45,17 +45,17 @@ Rules for the note:
 - Under 8192 bytes. A decision that outlives the work it came from moves to
   its own memory; the rest is deleted when it stops being true.
 
+## For a named reader or place
+
+When the user names a reader or a place (a file in the repository, a pull
+request body, a message), write the same five parts there too, without
+personal details, host names or secrets.
+
 ## The index
 
 `MEMORY.md` has one **Start here** line pointing at `handoff.md`, with the
 date and a one-line hook. The index stays under 4096 bytes: one line per
 memory, never memory content. Then run
 `~/.claude/harness/brain/audit.sh --here` and fix what it reports.
-
-## For a named reader or place
-
-When the user names a reader or a place (a file in the repository, a pull
-request body, a message), write the same five parts there too, without
-personal details, host names or secrets.
 
 Next, at session end: the `learn` skill.

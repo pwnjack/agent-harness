@@ -35,7 +35,7 @@ session cannot know that, and skips none.
    | Scratchpad and mockup files | the session's scratchpad directory and any mockup directory it served |
    | Servers and local stacks | `ss -ltnp` for listeners; the launch output for PIDs |
    | Worktrees | `git worktree list` |
-   | Branches | `git branch --merged origin/<main>` locally; `git branch -r --merged origin/<main>` on origin; only branches this session created |
+   | Branches | `git branch --merged origin/<integration>` locally; `git branch -r --merged origin/<integration>` on origin; only branches this session created |
 
 3. **Clean up**, only what this session made:
    - Panes: `herdr pane close <pane>` for finished worker panes. Another
@@ -46,7 +46,8 @@ session cannot know that, and skips none.
    - Files: remove this session's briefs, reports, scratchpad files and
      mockup directories, in a call of their own: a refused removal takes the
      rest of its command with it.
-   - Git, in this order: switch the main checkout to the main branch;
+   - Git, in this order: switch the main checkout to the integration branch (`main` unless the
+     project names another);
      inspect each worktree of this session with `git status --short
      --ignored` there (a copy of an environment file or any other file this
      session put there goes with the worktree; a unique uncommitted change
@@ -62,7 +63,7 @@ session cannot know that, and skips none.
      stashes you did not create stay.
    - An item that stays gets a reason in the report: a gitignored mockup a
      spec refers to, a worktree the user asked to keep, a stack with data.
-4. **Confirm.** The tree is clean, the current branch and the main branch
+4. **Confirm.** The tree is clean, the current branch and the integration branch
    match their origin copies, apart from unpushed commits listed under
    pending, and no worker pane or server of this session is left. Show the
    commands and their output; a claim without output is not confirmation.

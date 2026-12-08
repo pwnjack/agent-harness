@@ -71,7 +71,7 @@ done
 says() { tr '\n' ' ' < "$1" | tr -s ' ' | grep -qF -- "$2"; }
 g=$claude/CLAUDE.global.md
 check "loop: work enters at the first entry that fits, lightest first" \
-  says "$g" 'Work enters at the first of these that fits; each skill ends by naming the next. - Trivial (a one-line fix, a rename, a config tweak): no loop. Do it, verify it. - Small (a bug fix, a contained change): `build`. - Decided, but more than three lines of scope: `write-plan`. - Anything else (more than one sound approach, real rework if you guess wrong): `design`.'
+  says "$g" 'Work enters at the first of these that fits. - Trivial (a one-line fix, a rename, a config tweak): no loop. Do it, verify it. - Small (a bug fix, a contained change), or steps the user approved: `build`. - Decided, but more than three lines of scope: `write-plan`. - Anything else (more than one sound approach, real rework if you guess wrong): `design`.'
 check "loop: its last step is review" \
   grep -qxF -- '`design` (brainstorm, `grill`, spec) → `write-plan` → `build` → `review`' "$g"
 check "loop: wrap-up closes a session, not a change" \
@@ -88,7 +88,7 @@ check "design: an early yes skips the questions, not the attack list" \
 check "write-plan: plans a decided change that has no spec" \
   says "$here/write-plan/SKILL.md" 'No spec, because nothing was left to design: write the plan alone'
 check "write-plan: sends a three-line scope to build" \
-  says "$here/write-plan/SKILL.md" 'A scope that fits in three lines needs no plan: the `build` skill.'
+  says "$here/write-plan/SKILL.md" 'A scope that fits in three lines, or steps the user approved, needs no plan: the `build` skill.'
 check "review: the delegated reviewer does not edit or act on a PR" \
   says "$here/review/SKILL.md" 'Report findings only; do not edit any file or post, approve or modify a PR.'
 check "build: a mechanical slip is fixed in the plan, checked and reported" \
@@ -113,18 +113,22 @@ check "wrap-up: deletes a remote branch only at the tip it verified" \
   says "$here/wrap-up/SKILL.md" '`git push --force-with-lease=<branch>:$sha origin --delete <branch>` refuses when someone pushed to it since.'
 check "build: a three-line scope is the plan and the acceptance" \
   says "$here/build/SKILL.md" 'the request is the plan when its scope fits in three lines: say them (what changes, where, how it is checked) and start. They stand in for the plan and for the spec'
+check "build: steps the user approved stand in for the plan" \
+  says "$here/build/SKILL.md" 'and so do steps the user approved in this conversation.'
+check "skills: one integration branch, never an assumed main" \
+  bash -c '! grep -rEq "main branch|<main>" "$1" --include=SKILL.md' _ "$here"
 check "build: an unknown cause is found first" \
   says "$here/build/SKILL.md" 'A bug whose cause is not known: find the cause before the three lines.'
 check "build: an open detail is named, and asked only when it cannot be undone" \
   says "$here/build/SKILL.md" 'take the smallest reading and name it in those lines. Ask first only when a wrong guess cannot be undone.'
 check "build: sends bigger or undecided work back" \
-  says "$here/build/SKILL.md" 'More than three lines: the `write-plan` skill first. More than one sound approach and real rework if you guess wrong: the `design` skill first.'
+  says "$here/build/SKILL.md" 'More than three lines and no approved steps: the `write-plan` skill first. More than one sound approach and real rework if you guess wrong: the `design` skill first.'
 check "build: does not hand over to wrap-up" \
   says "$here/build/SKILL.md" 'or the next change. The `wrap-up` skill waits for the session'
 check "review: does not hand over to wrap-up inside a session" \
   says "$here/review/SKILL.md" 'or the next change. At the session'
 check "review: the brief carries the scope lines when there is no file" \
-  says "$here/review/SKILL.md" 'with no file, the three scope lines from the `build` skill, written out'
+  says "$here/review/SKILL.md" 'with no file, the three scope lines from the `build` skill or the approved steps, written out'
 check "review: a PR uses its actual base and head" \
   says "$here/review/SKILL.md" "use the PR's actual base and head commits from its metadata, not the default branch"
 check "review: only a whole-stack request uses the integration base for the stack" \
