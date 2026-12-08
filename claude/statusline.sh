@@ -7,12 +7,11 @@ time_locale=${LC_ALL:-${LC_TIME:-${LANG:-C}}}
 export LC_ALL=C   # Use the C locale for numeric formatting.
 status_path=${BASH_SOURCE[0]}
 case "$status_path" in */*) ;; *) status_path="./$status_path" ;; esac
-harness_json_repo="${status_path%/*}/.."
-. "$harness_json_repo/lib/json.sh"
+here=${status_path%/*}
 
 IFS=$'\x1f' read -r model effort cwd used total win cache_seen cache_warm cache_at cache_cold_tok \
   fiveh fiveh_at week week_at < <(
-  harness_json -r '[
+  jq -r '[
     (.model.display_name // "" | sub(" *\\(.*\\)$"; "")),
     (.effort.level // ""),
     (.workspace.current_dir // .cwd // ""),
@@ -33,7 +32,7 @@ IFS=$'\x1f' read -r model effort cwd used total win cache_seen cache_warm cache_
 
 # Avoid even starting the reporter outside a Herdr pane.
 if [ -n "${HERDR_PANE_ID:-}" ]; then
-  bash "$harness_json_repo/herdr/sidebar-report.sh" "$cwd" "$model" "$effort" claude \
+  bash "$here/../herdr/sidebar-report.sh" "$cwd" "$model" "$effort" claude \
     </dev/null >/dev/null 2>&1 || true
 fi
 

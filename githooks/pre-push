@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Run the full suite on each commit being pushed, in a private clone, so
+# uncommitted work neither hides nor causes a failure.
+set -euo pipefail
+
+repo="$(git rev-parse --show-toplevel)"
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+
+# A hook can inherit routes to the real index, worktree and object database.
+if ! git rev-parse --local-env-vars > "$scratch/local-env-vars"; then
+  echo 'pre-push: could not read local Git environment; no tests were run' >&2
+  exit 1
+fi
+
+tested=' '
+while read -r _ sha _ _; do
+  case $sha in *[!0]*) ;; *) continue ;; esac   # all zeros: a deletion
+  case $tested in *" $sha "*) continue ;; esac
+  tested="$tested$sha "
+  if ! (
+    while IFS= read -r name; do unset "$name"; done < "$scratch/local-env-vars"
+    rm -rf -- "$scratch/clone"
+    git clone -q --shared --no-checkout -- "$repo" "$scratch/clone"
+    cd "$scratch/clone"
+    git -c advice.detachedHead=false checkout -q "$sha"
+    bash -- ./test.sh
+  ) < /dev/null; then
+    echo "pre-push: the full suite failed on $sha; nothing was pushed" >&2
+    exit 1
+  fi
+done

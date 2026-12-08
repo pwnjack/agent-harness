@@ -35,12 +35,9 @@ tool writes for itself stay out.
 
 ## Trying it
 
-It needs Bash and Git. If you use Claude Code or Codex, install either
-`jq` or the matching [native helper](#native-helper). With the helper, base
-setup, Claude's default hooks and status line, and the Codex/Herdr sidebar
-work without `jq`. The optional `--brain` integration and some skills still
-require `jq`. There is no Python requirement. Setup skips Claude Code, Codex
-and Herdr when they are not installed.
+It needs Bash, Git and `jq`; Python 3.11 or later for the delegate scripts.
+Claude Code, Codex and Herdr (the terminal workspace whose panes the workers
+run in) are each optional: setup skips whatever is missing.
 
 ```sh
 ./setup.sh --dry-run   # show what would be linked and merged
@@ -51,35 +48,6 @@ Setup links the skills and global instructions into the agents' config
 directories and merges the tracked settings into the live ones. A file
 already in the way is moved aside, never deleted. To undo it all, follow
 "Removing the harness" in [`docs/internals/setup.md`](docs/internals/setup.md).
-
-## Native helper
-
-Codex delegation with an inherited model and the optional full staged check
-use one executable, `bin/harness-tool`. The same executable can replace
-`jq` during base setup and at runtime for the default integrations. If
-`jq` is installed, those paths continue to use it. Ordinary commits do not
-need either JSON backend.
-
-Use a tagged checkout (`harness-tool-v<version>`) and download its binary and
-matching `.sha256` file from [GitHub Releases](https://github.com/pwnjack/agent-harness/releases)
-into the same directory. Assets are named
-`harness-tool-v<version>-<system>-<arch>`, with `linux` or `macos` and
-`x86_64` or `aarch64` (ARM64). From the checkout, run:
-
-```sh
-bash tooling/release.sh install ~/Downloads
-./setup.sh
-```
-
-The installer verifies SHA-256 and the executable version before replacing
-`bin/harness-tool`. It also works offline with downloaded files. To upgrade,
-switch the same checkout to the new tag and repeat both commands. For an
-untagged checkout, use the asset pair from the [Actions run](https://github.com/pwnjack/agent-harness/actions/workflows/test.yml)
-for that exact commit, or build locally with
-`cargo build --release --locked --manifest-path tooling/Cargo.toml` and put
-`tooling/target/release/harness-tool` at `bin/harness-tool`. Individual
-invocations can use an absolute `HARNESS_TOOL` override, but setup without
-`jq` requires the checkout-local binary.
 
 ## Finding your way
 
@@ -102,10 +70,7 @@ they work on this repository itself.
 ./test.sh --list   # list the suites
 ```
 
-The full suite needs the native helper. Its suites run in a temporary home
-directory and never touch real
-configuration. The default pre-commit hook checks whitespace and shell
-syntax from the Git index, including partially staged files, without Python.
-GitHub Actions runs the full suite on pull requests and pushes to `main`.
-To run the full suite against the staged tree before committing, use
-`HARNESS_FULL_PRE_COMMIT=1 git commit`.
+The suites run in a temporary home directory and never touch real
+configuration. The pre-commit hook checks staged whitespace and shell syntax;
+the pre-push hook runs the full suite on each pushed commit, and GitHub
+Actions runs it on pull requests and pushes to `main`.

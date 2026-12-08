@@ -29,14 +29,13 @@ prints one result per suite and shows the output of failing suites.
 `./test.sh --list` lists suites without running them. A behaviour change
 ships with a test that fails without it; prove that by reverting the change
 in a scratch copy before asking for review. Pre-commit checks staged
-whitespace and shell syntax; CI runs the full suite. Set
-`HARNESS_FULL_PRE_COMMIT=1` to test a private export of the staged tree.
+whitespace and shell syntax; pre-push runs the full suite on each pushed
+commit in a private clone, and CI runs it again.
 
 Scripts use `#!/usr/bin/env bash` and `set -euo pipefail`; tests use
 `set -uo pipefail`; the Agent-tool guard hook alone is POSIX `sh`. Target
-Bash 3.2 and jq. The optional full staged check and Codex model fallback
-use `bin/harness-tool` (see README). Avoid `mapfile`, associative arrays (`declare -A`, `local -A`),
-non-portable flags such as `sed -i`, `date -d`, `stat -c`, `find -printf`,
+Bash 3.2 and jq; the delegate scripts also need `python3`. Avoid `mapfile`,
+associative arrays (`declare -A`, `local -A`), non-portable flags such as `sed -i`, `date -d`, `stat -c`, `find -printf`,
 `chmod --reference` and `basename -a`, and `\x` escapes in sed expressions
 (BSD sed reads them literally; quote an ANSI-C `$'\e'` instead).
 Pass paths that may start with `-` after `--`. Iterate over tracked files
