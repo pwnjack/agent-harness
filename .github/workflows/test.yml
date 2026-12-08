@@ -10,14 +10,43 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, platform: linux-x86_64, target: x86_64-unknown-linux-musl, full: true}
+          - {runner: ubuntu-24.04-arm, platform: linux-aarch64, target: aarch64-unknown-linux-musl, full: false}
+          - {runner: macos-15-intel, platform: macos-x86_64, target: x86_64-apple-darwin, full: false}
+          - {runner: macos-15, platform: macos-aarch64, target: aarch64-apple-darwin, full: false}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Build and test the helper
+        run: |
+          rustup toolchain install 1.91.1 --profile minimal
+          cargo +1.91.1 test --locked --manifest-path tooling/Cargo.toml
+          rustup target add --toolchain 1.91.1 "${{ matrix.target }}"
+          cargo +1.91.1 build --release --locked --manifest-path tooling/Cargo.toml --target "${{ matrix.target }}"
+          mkdir -p bin
+          install -m 755 "tooling/target/${{ matrix.target }}/release/harness-tool" bin/harness-tool
+          echo "HARNESS_TOOL=$PWD/bin/harness-tool" >> "$GITHUB_ENV"
+      - name: Check staged behaviour
+        run: |
+          bash githooks/test-pre-commit.sh
+          bash ./test-driver.sh
       - name: Run the full suite
+        if: matrix.full
         run: |
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/harness-runtime"
           mkdir -m 700 -- "$XDG_RUNTIME_DIR"
           bash ./test.sh
+      - name: Package the executable
+        run: tar -czf harness-tool.tar.gz -C bin harness-tool
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: harness-tool-${{ matrix.platform }}
+          path: harness-tool.tar.gz
+          if-no-files-found: error

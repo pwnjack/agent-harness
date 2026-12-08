@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exercise the fast hook on the index, independent of Python and the worktree.
+# Exercise the fast hook on the index, independent of the native helper and the worktree.
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 1
@@ -8,9 +8,9 @@ trap 'rm -rf -- "$tmp"' EXIT
 export HOME="$tmp/home" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE HARNESS_FULL_PRE_COMMIT
 mkdir -p -- "$HOME" "$tmp/bin" || exit 1
-printf '#!/bin/sh\nexit 99\n' > "$tmp/bin/python3"
-chmod +x -- "$tmp/bin/python3"
-export PATH="$tmp/bin:$PATH"
+tool="${HARNESS_TOOL:-$here/../bin/harness-tool}"
+if [ ! -x "$tool" ]; then printf '%s\n' 'test-pre-commit: install harness-tool' >&2; exit 1; fi
+export HARNESS_TOOL="$tmp/bin/missing-tool"
 
 git init -q -- "$tmp/repo" || exit 1
 cd -- "$tmp/repo" || exit 1
@@ -69,11 +69,9 @@ TEST
 printf 'staged\n' > sample.txt
 git add -- test.sh sample.txt githooks/snapshot.sh || exit 1
 printf 'unstaged\n' > sample.txt
-if PATH=${PATH#*:} command -v python3 >/dev/null 2>&1; then
-  if PATH=${PATH#*:} HARNESS_FULL_PRE_COMMIT=1 git commit -qm 'full check uses staged tree' > "$tmp/output" 2>&1; then
-    ok 'opt-in full check accepts the staged tree'
-  else
-    no 'opt-in full check failed'; cat -- "$tmp/output"
-  fi
+if HARNESS_TOOL="$tool" HARNESS_FULL_PRE_COMMIT=1 git commit -qm 'full check uses staged tree' > "$tmp/output" 2>&1; then
+  ok 'opt-in full check accepts the staged tree'
+else
+  no 'opt-in full check failed'; cat -- "$tmp/output"
 fi
 exit "$fail"

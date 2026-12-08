@@ -34,8 +34,8 @@ whitespace and shell syntax; CI runs the full suite. Set
 
 Scripts use `#!/usr/bin/env bash` and `set -euo pipefail`; tests use
 `set -uo pipefail`; the Agent-tool guard hook alone is POSIX `sh`. Target
-Bash 3.2 and jq; `githooks/snapshot.sh` and the delegate scripts also need
-`python3`. Avoid `mapfile`, associative arrays (`declare -A`, `local -A`),
+Bash 3.2 and jq. The optional full staged check and Codex model fallback
+use `bin/harness-tool` (see README). Avoid `mapfile`, associative arrays (`declare -A`, `local -A`),
 non-portable flags such as `sed -i`, `date -d`, `stat -c`, `find -printf`,
 `chmod --reference` and `basename -a`, and `\x` escapes in sed expressions
 (BSD sed reads them literally; quote an ANSI-C `$'\e'` instead).

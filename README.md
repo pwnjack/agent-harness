@@ -35,8 +35,7 @@ tool writes for itself stay out.
 
 ## Trying it
 
-It needs Bash, Git and `jq`. Python 3.11 or later is needed for Codex
-delegation with an inherited model and the optional full pre-commit check. Claude Code, Codex and Herdr (the terminal workspace
+It needs Bash, Git and `jq`. There is no Python requirement. Claude Code, Codex and Herdr (the terminal workspace
 whose panes the workers run in) are each optional: setup skips whatever is
 missing.
 
@@ -49,6 +48,20 @@ Setup links the skills and global instructions into the agents' config
 directories and merges the tracked settings into the live ones. A file
 already in the way is moved aside, never deleted. To undo it all, follow
 "Removing the harness" in [`docs/internals/setup.md`](docs/internals/setup.md).
+
+## Native helper
+
+Codex delegation with an inherited model and the optional full staged check
+use one executable, `bin/harness-tool`. Setup and ordinary commits do not
+need it. Download the `harness-tool-<system>-<arch>` archive from the
+[GitHub Actions run](https://github.com/pwnjack/agent-harness/actions/workflows/test.yml)
+that matches your checkout. Unpack the download and its `harness-tool.tar.gz`;
+place the extracted binary at `bin/harness-tool` in the checkout (create
+`bin/` if needed and run `chmod +x bin/harness-tool`).
+The executable needs neither Cargo nor Python. A local build, if you already
+use Rust, is `cargo build --release --locked --manifest-path tooling/Cargo.toml`;
+install `tooling/target/release/harness-tool` in the same place. A test or
+maintainer can point `HARNESS_TOOL` at another absolute executable path.
 
 ## Finding your way
 
@@ -71,7 +84,8 @@ they work on this repository itself.
 ./test.sh --list   # list the suites
 ```
 
-The suites run in a temporary home directory and never touch real
+The full suite needs the native helper. Its suites run in a temporary home
+directory and never touch real
 configuration. The default pre-commit hook checks whitespace and shell
 syntax from the Git index, including partially staged files, without Python.
 GitHub Actions runs the full suite on pull requests and pushes to `main`.

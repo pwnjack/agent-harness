@@ -31,6 +31,7 @@ done < "$scratch/changes"
 [ "${HARNESS_FULL_PRE_COMMIT:-0}" = 1 ] || exit 0
 
 # Opt-in full check: export the index so partial staging stays isolated.
+export HARNESS_TOOL="${HARNESS_TOOL:-$repo/bin/harness-tool}"
 snapshot="$scratch/snapshot"
 if ! bash -- "$repo/githooks/snapshot.sh" "$repo" "$snapshot"; then
   echo 'pre-commit: could not export staged files; no tests were run' >&2

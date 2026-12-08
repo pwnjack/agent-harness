@@ -34,7 +34,7 @@ for command in systemctl uname gh ssh-add; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$tmp/bin/$command" || exit 1
 done
 printf '#!/usr/bin/env bash\nprintf "claude: current\\ncodex: current\\n"\n' > "$tmp/bin/herdr" || exit 1
-chmod +x -- "$tmp"/bin/* || exit 1
+chmod +x "$tmp"/bin/* || exit 1
 export PATH="$tmp/bin:$PATH"
 
 fail=0
