@@ -40,8 +40,9 @@ for Sonnet's work, `sonnet` for yours or Opus's); say it was same-family. Never
 use a reviewer that saw the implementation conversation.
 
 If no independent reviewer is available, run the checks and inspect the
-diff yourself. Report independent review as pending, not passed; leave
-any PR in draft. Do not log a review that did not run.
+diff yourself. Report independent review as pending, not passed, and do not
+log it. Leave existing PR status unchanged; if authorised to open a PR,
+open it as a draft.
 
 ## The brief
 

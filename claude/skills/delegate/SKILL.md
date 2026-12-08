@@ -75,10 +75,13 @@ the findings to a file and run `pane.sh --resume <pane> <file>`. After two
 rounds, start a fresh worker one step up.
 
 Outside Herdr, use a worker interface the current session already provides
-and permits (in Claude, the Agent tool for Claude workers). Pass the same
-brief and keep the leaf rule. Do not start a pane or install a worker tool.
-If no suitable worker is available, implement and verify directly; for an
-independent review, follow the unavailable case in the `review` skill.
+and permits (in Claude, the Agent tool for Claude workers). Start the worker
+without conversation history; pass the same brief and keep the leaf rule.
+Do not start a pane or install a worker tool. If the worker the user required
+is unavailable, report it and ask before substituting. If delegation was
+optional, work directly only within the assigned role (explore stays
+read-only). For independent review, follow the unavailable case in the
+`review` skill.
 
 ## After any worker
 
