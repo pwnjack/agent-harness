@@ -50,9 +50,13 @@ session cannot know that, and skips none.
      inspect each worktree of this session with `git status --short
      --ignored` there (a copy of an environment file or any other file this
      session put there goes with the worktree; a unique uncommitted change
-     stays, with the worktree, and is listed under pending); `git worktree
-     remove` it; then `git branch -d` each merged branch it created only if
-     the live main tip is proven to contain the branch tip. A branch still
+     stays and is listed under pending). Keep a detached worktree unless its
+     HEAD is reachable from a branch or tag that will be kept, or from the
+     verified live main tip. Remove only eligible worktrees, then use
+     `git branch -d` on each merged branch it created only if the live main
+     tip contains the checked branch tip and you have exclusive access to
+     the repository for the check and deletion. Otherwise keep the branch.
+     A branch still
      checked out in a worktree cannot be deleted, which is why the worktree
      goes first. Keep branches whose merge state cannot be proved. This
      check does not authorise remote deletion; even if separately authorised,

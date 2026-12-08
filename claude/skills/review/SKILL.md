@@ -54,6 +54,7 @@ the implementer's report or test claims.
 > Read `~/.claude/harness/claude/skills/review/rubric.md` and follow it.
 > Report findings only; do not edit any file or post, approve or modify a PR.
 > This applies even when the caller is authorised to fix findings.
+> Run only checks known to leave the user's files and PR unchanged.
 
 Run it as role `review` through the `delegate` skill.
 
@@ -68,7 +69,10 @@ Apply the `build` skill's plan correction and approval rule before fixing it.
    For a review called by `build`, fix every `must` that holds and every gap
    against the spec or plan within approved scope. A fix follows the lazy
    rules: root cause, smallest change, its test.
-3. For each required check, reuse the latest applicable result only if it
+3. In report-only work, use only checks that leave the user's files and PR
+   unchanged. Run checks that write files in a permitted disposable copy,
+   or report them as not checked. This also applies without a reviewer.
+   For each required check, reuse the latest applicable result only if it
    passed: you must have run the same command yourself on the same resulting
    tree, with unchanged test inputs and environment, and no fresh run
    required. Otherwise, run the check again. Investigate unresolved failures

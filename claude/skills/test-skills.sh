@@ -105,6 +105,8 @@ check "review: a build review still fixes blockers within approved scope" \
   says "$here/review/SKILL.md" 'For a review called by `build`, fix every `must` that holds and every gap against the spec or plan within approved scope.'
 check "review: the delegated reviewer does not edit or act on a PR" \
   says "$here/review/SKILL.md" 'Report findings only; do not edit any file or post, approve or modify a PR.'
+check "review: potentially writing checks need isolation in report-only mode" \
+  says "$here/review/SKILL.md" "Run checks that write files in a permitted disposable copy, or report them as not checked. This also applies without a reviewer."
 check "build: a three-line scope is the plan and the acceptance" \
   says "$here/build/SKILL.md" 'the request is the plan when its scope fits in three lines: say them (what changes, where, how it is checked) and start. They stand in for the plan and for the spec'
 check "build: an unknown cause is found first" \
@@ -175,6 +177,10 @@ check "wrap-up: compares exact live upstream refs and never substitutes the cach
   says "$here/wrap-up/SKILL.md" 'Use only output rows whose tab-separated ref field exactly matches the requested full ref. If the lookup fails or a ref is missing from the result, report that branch'\''s sync as unknown and say why. Never fall back to a remote-tracking ref.'
 check "wrap-up: keeps branches without verified ancestry" \
   says "$here/wrap-up/SKILL.md" 'A missing object, failed lookup or inconclusive result means keep it and report why.'
+check "wrap-up: keeping detached worktree commits and avoiding a deletion race" \
+  says "$here/wrap-up/SKILL.md" 'Keep a detached worktree unless its HEAD is reachable from a branch or tag that will be kept, or from the verified live main tip.'
+check "wrap-up: requires exclusive access for the local branch check and deletion" \
+  says "$here/wrap-up/SKILL.md" 'you have exclusive access to the repository for the check and deletion. Otherwise keep the branch.'
 check "handover: the five parts in order" \
   bash -c 'printf "%s\n" State Decisions Next Leftovers "Pending from the user" > "$2/parts"
     grep -oE "^[1-5]\. \*\*[^.]+\.\*\*" "$1" | sed -E "s/^[1-5]\. \*\*(.*)\.\*\*$/\1/" | cmp -s - "$2/parts"' \
