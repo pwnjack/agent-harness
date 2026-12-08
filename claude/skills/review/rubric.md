@@ -31,9 +31,10 @@ server, a browser, a build, the network) goes under `Not checked`.
    write, a bug fix) with no test that fails when it breaks. One good test,
    not coverage.
 5. **Speed:** a real slowdown is a finding; a small win is nice to have.
-6. **Lean:** code that should not exist or could be smaller: dead code and
-   unused options (delete); what the repository already has (reuse, name the
-   path); what the language, shell or a standard tool does, or a dependency
+6. **Lean:** code that should not exist or could be smaller: dead code,
+   unused options and speculative features (delete); what the repository
+   already has (reuse, name the path); what the language, shell or a
+   standard tool does, or a dependency
    for a few lines (stdlib); an abstraction with one user, config nobody
    sets, a wrapper that only forwards (yagni); near-copies that must change
    together (merge); one function doing unrelated jobs (split by job, never

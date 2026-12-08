@@ -74,10 +74,11 @@ rounds, start a fresh worker one step up.
 Outside Herdr, use a worker interface the current session already provides
 and permits (in Claude, the Agent tool for Claude workers). Start the worker
 without conversation history; pass the same brief and keep the leaf rule.
-Never install a worker tool. If the worker the user required is unavailable,
-report it and ask before substituting. If delegation was optional, work
-directly only within the assigned role (explore stays read-only). An
-independent review follows the `review` skill's unavailable case.
+Do not start a pane or install a worker tool. If the worker the user
+required is unavailable, report it and ask before substituting. If
+delegation was optional, work directly only within the assigned role
+(explore stays read-only). An independent review follows the `review`
+skill's unavailable case.
 
 ## After any worker
 

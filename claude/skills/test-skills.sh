@@ -65,6 +65,12 @@ for pair in design:grill design:write-plan write-plan:build build:delegate build
             review:wrap-up wrap-up:handover wrap-up:learn handover:learn learn:review; do
   check "${pair%:*}: names the ${pair#*:} skill" grep -qF -- "\`${pair#*:}\` skill" "$here/${pair%:*}/SKILL.md"
 done
+# A skill that hands over says so in its last paragraph, not under a later heading.
+for skill in design write-plan build review handover; do
+  check "$skill: its last paragraph names the next step" \
+    bash -c 'awk "BEGIN { RS = \"\" } { last = \$0 } END { print last }" "$1" | grep -q "Next"' \
+    _ "$here/$skill/SKILL.md"
+done
 # --- one entry rule: the global instructions route work to the lightest step
 # that fits, each skill repeats its side, and wrap-up stays outside the loop --
 # says <file> <text>: the file holds the text, line breaks and space runs aside

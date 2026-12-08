@@ -20,9 +20,9 @@ session cannot know that, and skips none.
 1. **Verify.** `git fetch --prune` first, so every comparison below is
    against the live remote. `git status --short --branch` shows what is
    uncommitted and where the branch stands against its upstream (ahead,
-   behind or gone). Re-run the checks only if the tree changed since they
-   last passed. Unmerged or unpushed work is never deleted: it goes under
-   pending.
+   behind or gone). Re-run the project's checks only if the tree changed
+   since they last passed in this session. Unmerged or unpushed work is
+   never deleted: it goes under pending.
 2. **Inventory** what this session created, looking at each item:
 
    | What | How to look |
@@ -35,10 +35,12 @@ session cannot know that, and skips none.
    | Branches | `git branch --merged origin/<integration>`, with `-r` for origin; only branches this session created |
 
 3. **Clean up**, only what this session made:
-   - Panes: `herdr pane close <pane>`, never another session's.
+   - Panes: `herdr pane close <pane>` for finished worker panes, never
+     another session's.
    - Processes: `kill <pid>` in its own call, or the stack's own stop
      command. Never `pkill -f` a pattern: it kills the shell running it.
-   - Files: remove them in a call of their own, so a refused removal takes
+   - Files: remove this session's briefs, reports, scratchpad files and
+     mockup directories in a call of their own, so a refused removal takes
      no other command with it.
    - Git, in this order: switch the main checkout to the integration branch
      (`main` unless the project names another). In each worktree of this

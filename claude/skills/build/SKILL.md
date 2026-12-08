@@ -27,10 +27,11 @@ nothing is pushed or merged unasked.
 
 ## 2. Each task, in order
 
-1. **Do it** yourself, or hand it off with the `delegate` skill, the plan
-   file and task number in the brief. One task at a time, unless the user
-   asks for parallel work: then a worktree and branch per worker, merged in
-   plan order.
+1. **Do it** yourself when it is small or needs this conversation;
+   otherwise hand it off with the `delegate` skill, the plan file and task
+   number (or the approved step and its check) in the brief. One task at a
+   time, unless the user asks for parallel work: then a worktree and branch
+   per worker, merged in plan order.
 2. **Check it**: its Check passes, and the diff does the whole task and
    nothing else. Fix it now, not after the next task.
 3. **Commit it**, chained to the check, one commit per task in the
@@ -38,8 +39,9 @@ nothing is pushed or merged unasked.
 4. **Risky task** (the plan says so): run the `review` skill on that commit
    before going on.
 
-When the plan turns out wrong, or you would build a detail differently, stop
-and fix the plan with the user. A mechanical slip that changes nothing
+When the plan turns out wrong (a missing place, a Check that cannot pass),
+or you would build a detail differently, stop and fix the plan with the
+user. A mechanical slip that changes nothing
 agreed (a wrong file path) you fix in the plan yourself, run the task's Check
 and report it. Never improvise past it.
 
@@ -50,7 +52,7 @@ and report it. Never improvise past it.
 2. Show each Acceptance line true with a command or the running thing, not
    the diff.
 3. Run the `review` skill on the branch against the spec and plan, or your
-   three lines.
+   three lines or the approved steps.
 
 ## 4. Report
 

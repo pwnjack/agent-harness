@@ -9,8 +9,8 @@ From a decided change to tasks someone with none of this conversation could
 carry out, appended to the spec's file under `## Plan` so the reviewer reads
 one file. No spec, because nothing was left to design: write the plan alone
 in `docs/specs/<slug>.md`, or where the project keeps its specs, under a
-two-line goal. A scope that fits in three lines, or steps the user approved,
-needs no plan: the `build` skill.
+two-line goal that stands in for the spec. A scope that fits in three
+lines, or steps the user approved, needs no plan: the `build` skill.
 
 ## 1. Scope
 

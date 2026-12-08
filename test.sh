@@ -12,7 +12,8 @@ esac
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 cd "$repo" || exit 1
 tmp=$(mktemp -d) || exit 1
-trap 'rm -rf -- "$tmp"' EXIT
+# Stop running suites before their homes go, on any exit or interrupt.
+trap 'kill ${pids[@]+"${pids[@]}"} 2>/dev/null; wait; rm -rf -- "$tmp"' EXIT
 git ls-files -z -- '*test-*.sh' > "$tmp/suites" || exit 1
 if [ ! -s "$tmp/suites" ]; then
   echo 'no test suites found' >&2
@@ -47,7 +48,7 @@ while IFS= read -r -d '' suite; do
     export HOME="$home/home" CLAUDE_CONFIG_DIR="$home/claude" CODEX_HOME="$home/codex"
     export XDG_STATE_HOME="$home/state" XDG_CONFIG_HOME="$home/config"
     mkdir -p -- "$HOME" "$CLAUDE_CONFIG_DIR" "$CODEX_HOME" "$XDG_STATE_HOME" "$XDG_CONFIG_HOME" &&
-      bash -- "$suite"
+      exec bash -- "$suite"
   ) > "$tmp/$n.out" 2>&1 &
   pids+=("$!")
 done < "$tmp/suites"

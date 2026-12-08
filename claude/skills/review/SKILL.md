@@ -16,16 +16,17 @@ The whole change once, within the requested scope:
 - A PR, or a branch with an open PR: use the PR's actual base and head
   commits from its metadata, not the default branch, so a stacked PR leaves
   its parent's changes out.
-- A branch without a PR: the base the user or plan names, else the
-  integration branch.
+- A branch without a PR: the base the user or plan names, else, for
+  unstacked work, the integration branch.
 - The whole stack: compare its tip to the integration branch only when the
   request covers the whole stack.
 - Uncommitted work: `git diff HEAD` and `git status --short`.
 - A commit: `git show <sha>`.
 
 For a branch or PR, pin both commit IDs in the brief and use
-`git diff <base-sha>...<head-sha> --`. A base you cannot resolve is asked
-about or reported as not checked, never replaced by the default branch.
+`git diff <base-sha>...<head-sha> --`. An unknown stack base or a commit you
+cannot resolve is asked about or reported as not checked, never replaced by
+the default branch.
 Review one task early only when the plan marks it risky.
 
 ## Who
@@ -51,8 +52,9 @@ Never the implementer's report or test claims.
 > Report findings only; do not edit any file or post, approve or modify a PR.
 
 Run it as role `review` through the `delegate` skill. When the user asks for
-a lean review of existing code, send the same brief as task `lean` or
-`lean-<area>`, naming the files or folders and "lean review".
+a lean or simplify review of existing code, send the same brief as task
+`lean` or `lean-<area>`, naming the files or folders and "lean review", and
+fix only what the user picks.
 
 ## Then
 
@@ -63,8 +65,8 @@ a lean review of existing code, send the same brief as task `lean` or
    every `must` that holds and every gap against the spec or plan; a fix that
    departs from the plan follows `build`'s rule for plan changes.
 3. Re-run the verification commands yourself unless the tree is unchanged
-   since they last passed; a worker's claim does not count. A fix that
-   changed the design goes back to the same reviewer once.
+   since they last passed; a worker's claim does not count. Only a fix
+   that changed the design goes back to the same reviewer, once.
 4. Tell the user once: found, held, fixed, and the remaining findings with
    the rubric's numbers, so they can pick ("fix 2 and 5").
 5. Log the yield after a review that fixed findings (a report-only review

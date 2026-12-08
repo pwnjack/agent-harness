@@ -37,7 +37,8 @@ Each part as short as it can be and still be checked; an empty one says
 1. **Goal.** What must be true when done, and for whom.
 2. **Out of scope.** Every feature, option and flexibility skipped, by name.
 3. **Decisions.** Each with the declined alternative and why.
-4. **Design.** What changes where, naming the existing code it reuses. A
+4. **Design.** What changes where (data, interfaces, screens, copy), naming
+   the existing code it reuses. A
    choice the user must see (a layout, a wording) is shown, not described.
 5. **Risks.** Data it could destroy or expose, callers that could break, and
    what prevents each.

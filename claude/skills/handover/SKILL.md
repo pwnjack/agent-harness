@@ -7,8 +7,9 @@ description: Write the one note the next session, agent or person starts from. U
 
 One note the next session starts from without re-deriving anything: the
 memory file `handoff.md` (`type: project`) in the project's memory
-directory. Run it only as the orchestrator in the main checkout; a leaf
-worker or a worktree session puts the same five parts in its report instead.
+directory named in the session's memory instructions. Run it only as the
+orchestrator in the main checkout; a leaf worker or a worktree session puts
+the same five parts in its report instead.
 
 One note per project, rewritten, not appended to: read it first, keep every
 decision and pending item that still holds, replace what changed, delete

@@ -12,8 +12,9 @@ is whatever the user names: an idea, a spec, a plan, a diff, a habit.
 - **One question at a time**, the one whose answer changes the most first,
   with the answer you would give and what it costs.
 - **Follow the answer**: settle the decisions it opens before another branch.
-- **Push back** on a weak answer and say why. "Later", "flexible" and "just
-  in case" are not answers: it is in, or named as skipped.
+- **Push back** on a weak answer: say why and ask again. "Later",
+  "flexible" and "just in case" are not answers: it is in, or named as
+  skipped.
 - **Disagree out loud** once, with the evidence, then go with the user's
   call and record it.
 
