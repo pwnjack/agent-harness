@@ -35,8 +35,8 @@ tool writes for itself stay out.
 
 ## Trying it
 
-It needs Bash, Git and `jq`; Python 3.11 or later for the delegate scripts
-and the pre-commit hook. Claude Code, Codex and Herdr (the terminal workspace
+It needs Bash, Git and `jq`. Python 3.11 or later is needed for Codex
+delegation with an inherited model and the optional full pre-commit check. Claude Code, Codex and Herdr (the terminal workspace
 whose panes the workers run in) are each optional: setup skips whatever is
 missing.
 
@@ -72,4 +72,8 @@ they work on this repository itself.
 ```
 
 The suites run in a temporary home directory and never touch real
-configuration. A pre-commit hook runs them against the staged tree.
+configuration. The default pre-commit hook checks whitespace and shell
+syntax from the Git index, including partially staged files, without Python.
+GitHub Actions runs the full suite on pull requests and pushes to `main`.
+To run the full suite against the staged tree before committing, use
+`HARNESS_FULL_PRE_COMMIT=1 git commit`.

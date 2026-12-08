@@ -1,10 +1,37 @@
 #!/usr/bin/env bash
-# Test the staged tree in a private snapshot, including partially staged files.
+# Check the staged changes without testing or copying the whole tree by default.
 set -euo pipefail
 
 repo="$(git rev-parse --show-toplevel)"
-snapshot=$(mktemp -d)
-trap 'rm -rf -- "$snapshot"' EXIT
+cd -- "$repo"
+git diff --cached --check
+
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+git diff --cached --raw -z --no-renames --no-abbrev --diff-filter=ACMT > "$scratch/changes"
+while IFS= read -r -d '' entry && IFS= read -r -d '' path; do
+  read -r old_mode mode old_oid oid status <<< "$entry"
+  case "$mode:$path" in
+    100644:*.sh|100755:*.sh|100644:githooks/pre-commit|100755:githooks/pre-commit) ;;
+    *) continue ;;
+  esac
+  git cat-file blob "$oid" > "$scratch/script"
+  first=
+  IFS= read -r first < "$scratch/script" || true
+  case "$first" in
+    '#!/bin/sh'|'#!/usr/bin/env sh') parser=sh ;;
+    *) parser=bash ;;
+  esac
+  if ! "$parser" -n -- "$scratch/script"; then
+    printf 'pre-commit: invalid shell syntax in staged file %q\n' "$path" >&2
+    exit 1
+  fi
+done < "$scratch/changes"
+
+[ "${HARNESS_FULL_PRE_COMMIT:-0}" = 1 ] || exit 0
+
+# Opt-in full check: export the index so partial staging stays isolated.
+snapshot="$scratch/snapshot"
 if ! bash -- "$repo/githooks/snapshot.sh" "$repo" "$snapshot"; then
   echo 'pre-commit: could not export staged files; no tests were run' >&2
   exit 1

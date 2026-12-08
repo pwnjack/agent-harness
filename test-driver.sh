@@ -74,7 +74,7 @@ cat > "$tmp/clone/githooks/snapshot.sh" <<'SH'
 mkdir -p -- "$2/worktree"
 printf 'touch -- "$TEST_DRIVER_RAN"\n' > "$2/worktree/test.sh"
 SH
-if TEST_DRIVER_REPO="$tmp/clone" TEST_DRIVER_GIT="$real_git" TEST_DRIVER_RAN="$tmp/ran" \
+if HARNESS_FULL_PRE_COMMIT=1 TEST_DRIVER_REPO="$tmp/clone" TEST_DRIVER_GIT="$real_git" TEST_DRIVER_RAN="$tmp/ran" \
    PATH="$tmp/bin:$PATH" bash "$tmp/clone/githooks/pre-commit" > "$tmp/output" 2>&1; then
   no 'pre-commit refuses a failed local-env-vars read'
 elif [ ! -e "$tmp/ran" ] && grep -qF 'could not read local Git environment' "$tmp/output"; then
