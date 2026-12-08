@@ -79,24 +79,10 @@ to use it. Decisions, lessons, traps and history go to memory.
 `test-budgets.sh` caps the global file at its recorded byte budget, fails on
 dated history in tracked Markdown, and checks shell scripts for non-portable
 flags. The four files in `EXEMPT` skip the portability check; new scripts
-target Bash 3.2. The base JSON filters in setup and default hooks use
-`lib/json.sh`: it selects system `jq`, then falls back to the matching
-`bin/harness-tool` without changing the shipped filters. This is an internal
-subset of jq options, not a general jq replacement. `--brain`, uninstall
-recipes and some skills still use system `jq`. The CI matrix exercises
-fresh setup, upgrade and the installed hooks with no `jq` on PATH.
+target Bash 3.2 and jq.
 
 Specs and plans for this repository live in `docs/specs/`, local and
 untracked.
-
-## Native helper releases
-
-For a new release, update the version in `tooling/Cargo.toml` and
-`tooling/Cargo.lock` if needed. Run **Test** on `main` via **Run workflow**
-and enter that version. Only a successful four-target run on `main` can
-create a draft. It is pinned to the tested commit; review its four binaries
-and four checksums before publishing the draft and creating the matching
-`harness-tool-v<version>` tag. Do not reuse a version for different builds.
 
 ## Status lines and sidebar
 

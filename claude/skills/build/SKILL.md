@@ -38,20 +38,16 @@ nothing is pushed or merged unasked.
 4. **Risky task** (the plan says so): run the `review` skill on that commit
    before building on it.
 
-Correct a reversible mechanical error (such as a wrong file path) only if
-the agreed outcome, acceptance criteria, risk and scope stay the same.
-Update the written plan before proceeding and run the corrected task's Check
-before committing. Report the correction with the change. For any other
-departure from the agreed plan, or if you are unsure it qualifies, stop and
-get the user's approval before changing the plan or implementing the fix.
-This also applies to fixes proposed in review.
+When the plan turns out wrong (a missing place, a task that cannot pass), or
+you are about to build a detail differently from what it specifies, stop, fix
+the plan with the user, then go on. A mechanical slip that changes nothing
+agreed (a wrong file path) you fix in the plan yourself, run the task's Check
+and report it. Never improvise past it.
 
 ## 3. The whole change
 
-1. Run the project's full checks yourself unless the final task already ran
-   that exact full suite and the result meets the `review` skill's
-   verification rule in its Then section. Keep the commands, results, tested
-   tree and relevant inputs and environment in your working notes.
+1. Run the project's full checks, unless the last task already ran them on
+   this same tree.
 2. Walk the spec's Acceptance lines: each one is shown true by a command or
    by looking at the running thing, not by the diff.
 3. Run the `review` skill on the branch against the spec and plan, or your

@@ -4,11 +4,9 @@
 # added to the prompt) and always exits 0.
 set -euo pipefail
 
-harness_json_repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
-. "$harness_json_repo/lib/json.sh"
-
+command -v jq >/dev/null 2>&1 || exit 0
 input=$(cat) || exit 0
-field() { printf '%s' "$input" | harness_json -r --arg k "$1" '.[$k] // empty' 2>/dev/null || true; }
+field() { printf '%s' "$input" | jq -r --arg k "$1" '.[$k] // empty' 2>/dev/null || true; }
 model=$(field model)
 cwd=$(field cwd)
 transcript=$(field transcript_path)
@@ -28,7 +26,7 @@ if [ -n "$transcript" ] && [ -f "$transcript" ]; then
   lines=$(grep -F '"type":"turn_context"' -- "$transcript" 2>/dev/null | tail -n 5) || lines=''
   while IFS= read -r line; do
     [ -n "$line" ] || continue
-    value=$(printf '%s' "$line" | harness_json -r '.payload.effort // empty' 2>/dev/null) || continue
+    value=$(printf '%s' "$line" | jq -r '.payload.effort // empty' 2>/dev/null) || continue
     effort=$value
   done <<EOF2
 $lines

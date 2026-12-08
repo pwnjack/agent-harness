@@ -4,99 +4,20 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      release_version:
-        description: Cargo version to prepare as a draft release (e.g. 0.1.0)
-        required: true
-        type: string
 
 permissions:
   contents: read
 
 jobs:
   test:
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {runner: ubuntu-24.04, platform: linux-x86_64, target: x86_64-unknown-linux-musl, full: true}
-          - {runner: ubuntu-24.04-arm, platform: linux-aarch64, target: aarch64-unknown-linux-musl, full: false}
-          - {runner: macos-15-intel, platform: macos-x86_64, target: x86_64-apple-darwin, full: false}
-          - {runner: macos-15, platform: macos-aarch64, target: aarch64-apple-darwin, full: false}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build and test the helper
-        run: |
-          rustup toolchain install 1.91.1 --profile minimal
-          cargo +1.91.1 test --locked --manifest-path tooling/Cargo.toml
-          rustup target add --toolchain 1.91.1 "${{ matrix.target }}"
-          cargo +1.91.1 build --release --locked --manifest-path tooling/Cargo.toml --target "${{ matrix.target }}"
-          mkdir -p bin
-          install -m 755 "tooling/target/${{ matrix.target }}/release/harness-tool" bin/harness-tool
-          echo "HARNESS_TOOL=$PWD/bin/harness-tool" >> "$GITHUB_ENV"
-      - name: Check staged behaviour
-        run: |
-          bash githooks/test-pre-commit.sh
-          bash ./test-driver.sh
-      - name: Package the native executable
-        run: bash tooling/release.sh package bin/harness-tool "$RUNNER_TEMP/harness-dist"
-      - name: Verify the package, setup and hooks without jq
-        run: HARNESS_RELEASE_DIR="$RUNNER_TEMP/harness-dist" bash ./test-no-jq.sh
-      - name: Check status-line rendering on other targets
-        if: ${{ !matrix.full }}
-        run: bash claude/test-statusline.sh
       - name: Run the full suite
-        if: matrix.full
         run: |
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/harness-runtime"
           mkdir -m 700 -- "$XDG_RUNTIME_DIR"
           bash ./test.sh
-      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
-        with:
-          name: harness-tool-${{ matrix.platform }}
-          path: ${{ runner.temp }}/harness-dist/harness-tool-v*
-          if-no-files-found: error
-
-  draft-release:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: test
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: harness-tool-*
-          path: dist
-          merge-multiple: true
-      - name: Create an unpublished draft at the tested commit
-        working-directory: dist
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.release_version }}
-        run: |
-          set -euo pipefail
-          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          tag="harness-tool-v$VERSION"
-          existing=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" \
-            --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")
-          if [[ -n $existing ]]; then
-            echo "Tag $tag already exists" >&2
-            exit 1
-          fi
-          assets=()
-          for platform in linux-x86_64 linux-aarch64 macos-x86_64 macos-aarch64; do
-            asset="$tag-$platform"
-            sha256sum --strict -c "$asset.sha256"
-            test -f "$asset"
-            assets+=("$asset" "$asset.sha256")
-          done
-          gh release create "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --draft --latest=false --title "$tag" \
-            --notes "Native binaries for the $tag checkout. Verify each binary against its SHA-256 file before installing."

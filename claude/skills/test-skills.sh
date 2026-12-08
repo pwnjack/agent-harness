@@ -89,24 +89,28 @@ check "write-plan: plans a decided change that has no spec" \
   says "$here/write-plan/SKILL.md" 'No spec, because nothing was left to design: write the plan alone'
 check "write-plan: sends a three-line scope to build" \
   says "$here/write-plan/SKILL.md" 'A scope that fits in three lines needs no plan: the `build` skill.'
-check "write-plan: initial plan approval comes before building" \
-  says "$here/write-plan/SKILL.md" "Get the user's approval of the initial plan before building."
-check "build: mechanical corrections preserve approval boundaries and the check gate" \
-  says "$here/build/SKILL.md" "Correct a reversible mechanical error (such as a wrong file path) only if the agreed outcome, acceptance criteria, risk and scope stay the same. Update the written plan before proceeding and run the corrected task's Check before committing."
-check "build: any other or uncertain plan departure requires renewed approval" \
-  says "$here/build/SKILL.md" "For any other departure from the agreed plan, or if you are unsure it qualifies, stop and get the user's approval before changing the plan or implementing the fix. This also applies to fixes proposed in review."
-check "review: findings do not authorise a plan or scope change" \
-  says "$here/review/SKILL.md" 'A finding is not approval to change the agreed plan or extend the scope. Apply the `build` skill'\''s plan correction and approval rule before fixing it.'
-check "review: standalone is report-only unless fixes are explicit" \
-  says "$here/review/SKILL.md" 'A standalone review (including `/review`) reports only: no edits, commits, pushes or PR changes. Fix only what the user explicitly asks you to fix.'
-check "review: report-only runs do not write a log" \
-  says "$here/review/SKILL.md" 'Log the yield only when authorised to fix findings. Report-only reviews do not write a log.'
-check "review: a build review still fixes blockers within approved scope" \
-  says "$here/review/SKILL.md" 'For a review called by `build`, fix every `must` that holds and every gap against the spec or plan within approved scope.'
 check "review: the delegated reviewer does not edit or act on a PR" \
   says "$here/review/SKILL.md" 'Report findings only; do not edit any file or post, approve or modify a PR.'
-check "review: potentially writing checks need isolation in report-only mode" \
-  says "$here/review/SKILL.md" "Run checks that write files in a permitted disposable copy, or report them as not checked. This also applies without a reviewer."
+check "build: a mechanical slip is fixed in the plan, checked and reported" \
+  says "$here/build/SKILL.md" "A mechanical slip that changes nothing agreed (a wrong file path) you fix in the plan yourself, run the task's Check and report it."
+check "build: full checks rerun unless the last task ran them on this tree" \
+  says "$here/build/SKILL.md" "Run the project's full checks, unless the last task already ran them on this same tree."
+check "review: standalone is report-only until the user picks" \
+  says "$here/review/SKILL.md" 'A standalone review (including `/review`) only reports: no edits, commits, pushes or PR changes until the user picks what to fix'
+check "review: a build fix that departs from the plan follows build's rule" \
+  says "$here/review/SKILL.md" 'a fix that departs from the plan follows `build`'\''s rule for plan changes.'
+check "review: reruns checks unless the tree is unchanged; worker claims do not count" \
+  says "$here/review/SKILL.md" "Re-run the verification commands yourself unless the tree is unchanged since they last passed; a worker's claim does not count."
+check "review: report-only reviews log nothing" \
+  says "$here/review/SKILL.md" 'Log the yield after a review that fixed findings (a report-only review logs nothing)'
+check "review: no independent reviewer reports pending, logs nothing, leaves the PR" \
+  says "$here/review/SKILL.md" 'report independent review as pending, not passed: log nothing, leave PR status alone'
+check "wrap-up: fetches before comparing with the remote" \
+  says "$here/wrap-up/SKILL.md" '`git fetch --prune` first, so every comparison below is against the live remote. `git status --short --branch` shows'
+check "wrap-up: keeps a detached worktree whose commit no branch holds" \
+  says "$here/wrap-up/SKILL.md" 'so does a detached worktree whose commit no branch holds, which `git for-each-ref --contains HEAD refs/heads refs/remotes` printing nothing there shows'
+check "wrap-up: deletes a remote branch only at the tip it verified" \
+  says "$here/wrap-up/SKILL.md" '`git push --force-with-lease=<branch>:$sha origin --delete <branch>` refuses when someone pushed to it since.'
 check "build: a three-line scope is the plan and the acceptance" \
   says "$here/build/SKILL.md" 'the request is the plan when its scope fits in three lines: say them (what changes, where, how it is checked) and start. They stand in for the plan and for the spec'
 check "build: an unknown cause is found first" \
@@ -127,22 +131,10 @@ check "review: only a whole-stack request uses the integration base for the stac
   says "$here/review/SKILL.md" 'compare its tip to the integration branch only when the request covers the whole stack'
 check "review: the brief pins the branch or PR diff" \
   says "$here/review/SKILL.md" 'pin both commit IDs in the brief and use `git diff <base-sha>...<head-sha> --`'
-check "build: only the exact full suite from the final task may replace a fresh run" \
-  says "$here/build/SKILL.md" "Run the project's full checks yourself unless the final task already ran that exact full suite and the result meets the \`review\` skill's verification rule"
-check "build: keeps its own full-check evidence for review" \
-  says "$here/build/SKILL.md" 'Keep the commands, results, tested tree and relevant inputs and environment in your working notes.'
-check "review: reuses only the latest passing result from the same command, tree and inputs" \
-  says "$here/review/SKILL.md" 'For each required check, reuse the latest applicable result only if it passed: you must have run the same command yourself on the same resulting tree, with unchanged test inputs and environment, and no fresh run required. Otherwise, run the check again.'
-check "review: handles unresolved failures and never skips required CI" \
-  says "$here/review/SKILL.md" 'Investigate unresolved failures and rerun the affected checks; never hide a failure behind an older pass. Worker claims do not count; required CI still runs.'
 check "global: the skipped-and-risk footer ends reports of work or findings" \
   says "$g" 'End a report of work or findings with one or two lines'
 check "wrap-up: a session that made nothing skips inventory, cleanup and confirmation" \
   says "$here/wrap-up/SKILL.md" 'A session that changed nothing and started nothing (no edit, commit, pane, server, worktree or branch) skips steps 2 to 4. A resumed or compacted session cannot know that, and skips none.'
-check "wrap-up: the same verification rule applies to final checks" \
-  says "$here/wrap-up/SKILL.md" 'Run required checks unless their results meet the `review` skill'\''s verification rule; do not start a review.'
-check "wrap-up: failed or unrun required checks are reported, not passed" \
-  says "$here/wrap-up/SKILL.md" 'List unresolved failures, checks you could not run, and unmerged or unpushed work under pending.'
 check "delegate: an explore brief is the first line and the question" \
   says "$here/delegate/SKILL.md" 'A read-only `explore` brief needs only the first line, the question and where to look.'
 
@@ -155,10 +147,6 @@ check "delegate: unavailable required worker is not substituted without asking" 
   says "$here/delegate/SKILL.md" 'If the worker the user required is unavailable, report it and ask before substituting.'
 check "delegate: direct fallback respects the assigned role" \
   says "$here/delegate/SKILL.md" 'work directly only within the assigned role (explore stays read-only).'
-check "review: no independent worker reports pending and does not log" \
-  says "$here/review/SKILL.md" 'Report independent review as pending, not passed, and do not log it.'
-check "review: pending review leaves existing PR status alone" \
-  says "$here/review/SKILL.md" 'Leave existing PR status unchanged; if authorised to open a PR, open it as a draft.'
 
 # --- only the orchestrator in the main checkout runs the memory-writing skills
 for skill in learn wrap-up handover; do
@@ -173,16 +161,6 @@ check "wrap-up: never pkill -f, and only this session's items" \
 check "wrap-up: deletes only branches this session created" \
   bash -c 'grep -q "only branches this session created" "$1" && tr "\n" " " < "$1" | tr -s " " | grep -q "each merged branch it created"' \
   _ "$here/wrap-up/SKILL.md"
-check "wrap-up: compares exact live upstream refs and never substitutes the cache" \
-  says "$here/wrap-up/SKILL.md" 'Use only output rows whose tab-separated ref field exactly matches the requested full ref. If the lookup fails or a ref is missing from the result, report that branch'\''s sync as unknown and say why. Never fall back to a remote-tracking ref.'
-check "wrap-up: keeps branches without verified ancestry" \
-  says "$here/wrap-up/SKILL.md" 'A missing object, failed lookup or inconclusive result means keep it and report why.'
-check "wrap-up: keeping detached worktree commits and avoiding a deletion race" \
-  says "$here/wrap-up/SKILL.md" 'Keep a detached worktree unless its HEAD is reachable from a branch or tag that will be kept, or from the verified live main tip.'
-check "wrap-up: requires exclusive access for the local branch check and deletion" \
-  says "$here/wrap-up/SKILL.md" 'you have exclusive access to the repository for the check and deletion. Otherwise keep the branch.'
-check "wrap-up: cleanup ancestry ignores local replace refs" \
-  says "$here/wrap-up/SKILL.md" 'git --no-replace-objects merge-base --is-ancestor "$candidate_oid" "$kept_oid"'
 check "handover: the five parts in order" \
   bash -c 'printf "%s\n" State Decisions Next Leftovers "Pending from the user" > "$2/parts"
     grep -oE "^[1-5]\. \*\*[^.]+\.\*\*" "$1" | sed -E "s/^[1-5]\. \*\*(.*)\.\*\*$/\1/" | cmp -s - "$2/parts"' \

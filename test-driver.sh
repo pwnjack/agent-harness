@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Driver and pre-commit failures must never silently skip checks.
+# Driver and pre-push failures must never silently skip checks.
 set -uo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT
@@ -49,52 +49,50 @@ for arg in '' --list; do
   cat -- "$tmp/output"
 done
 
-# The real exporter copies staged blobs, not the worktree, and leaves the
-# source repository's index and worktree alone.
-mkdir -p -- "$tmp/staged"
-git -C "$tmp/staged" init -q -b main || exit 1
-printf 'staged\n' > "$tmp/staged/f"
-git -C "$tmp/staged" add f || exit 1
-printf 'unstaged\n' > "$tmp/staged/f"
-cp -- "$tmp/staged/.git/index" "$tmp/index-before"
-if bash -- "$repo/githooks/snapshot.sh" "$tmp/staged" "$tmp/export" > "$tmp/output" 2>&1 \
-   && [ "$(cat -- "$tmp/export/worktree/f")" = staged ] \
-   && [ "$(git -C "$tmp/export/worktree" ls-files)" = f ] \
-   && [ "$(git -C "$tmp/export/worktree" show :f)" = staged ] \
-   && [ "$(cat -- "$tmp/staged/f")" = unstaged ] \
-   && cmp -s -- "$tmp/index-before" "$tmp/staged/.git/index"; then
-  ok 'snapshot exports staged content, lists it as tracked, leaves the source alone'
-else no 'snapshot exports staged content, lists it as tracked, leaves the source alone'; cat -- "$tmp/output"; fi
+# pre-push tests each pushed commit, not the worktree, and stops a failing push.
+src="$tmp/push"
+git init -q -b main -- "$src" && git init -q --bare -- "$tmp/remote.git" || exit 1
+git -C "$src" config core.hooksPath "$repo/githooks"
+git -C "$src" config user.name Tester && git -C "$src" config user.email t@example.invalid || exit 1
+printf '#!/usr/bin/env bash\ntest "$(cat sample)" = good\n' > "$src/test.sh"
+printf 'good\n' > "$src/sample"
+git -C "$src" add test.sh sample && git -C "$src" commit -qm good || exit 1
+good=$(git -C "$src" rev-parse HEAD)
+printf 'bad\n' > "$src/sample"
+if git -C "$src" push -q "$tmp/remote.git" main main:old > "$tmp/output" 2>&1; then
+  ok 'pre-push tests the pushed commit, not uncommitted work'
+else no 'pre-push failed a good commit because of the worktree'; cat -- "$tmp/output"; fi
+git -C "$src" commit -qam bad || exit 1
+if git -C "$src" push -q "$tmp/remote.git" main > "$tmp/output" 2>&1; then
+  no 'pre-push let a failing commit through'
+elif grep -qF 'the full suite failed' "$tmp/output" \
+     && [ "$(git -C "$tmp/remote.git" rev-parse main)" = "$good" ]; then
+  ok 'pre-push refuses a commit whose suite fails'
+else no 'pre-push failure: diagnostic missing or remote moved'; cat -- "$tmp/output"; fi
+if git -C "$src" push -q "$tmp/remote.git" :old > "$tmp/output" 2>&1; then
+  ok 'pre-push lets a branch deletion through without a tree to test'
+else no 'pre-push blocked a branch deletion'; cat -- "$tmp/output"; fi
 
-# SHA-256, split indexes, symlinks, and executable modes survive the export.
-git -C "$tmp" init -q --object-format=sha256 hash256 || exit 1
-hash_repo="$tmp/hash256"
-printf '#!/bin/sh\nexit 0\n' > "$hash_repo/run.sh"
-chmod +x "$hash_repo/run.sh"
-ln -s -- run.sh "$hash_repo/link"
-git -C "$hash_repo" add -- run.sh link || exit 1
-git -C "$hash_repo" update-index --split-index || exit 1
-exported="$tmp/hash-export/worktree"
-if bash -- "$repo/githooks/snapshot.sh" "$hash_repo" "$tmp/hash-export" > "$tmp/output" 2>&1 \
-   && [ "$(git -C "$exported" rev-parse --show-object-format)" = sha256 ] \
-   && [ "$(git -C "$exported" show :link)" = run.sh ] \
-   && [ -L "$exported/link" ] && [ -x "$exported/run.sh" ] \
-   && cmp -s -- "$hash_repo/run.sh" "$exported/run.sh"; then
-  ok 'snapshot preserves SHA-256 split index, symlinks and executable files'
-else no 'snapshot lost SHA-256, split index, symlinks or modes'; cat -- "$tmp/output"; fi
+# A failed clone must stop the hook, never fall back to the real checkout,
+# where a dirty passing file would hide the committed failure.
+printf 'good\n' > "$src/sample"
+mkdir -p -- "$tmp/noclone"
+printf '#!/usr/bin/env bash\n[ "$1" = clone ] && exit 1\nexec "$TEST_DRIVER_GIT" "$@"\n' > "$tmp/noclone/git"
+chmod +x "$tmp/noclone/git"
+bad=$(git -C "$src" rev-parse HEAD)
+if printf 'refs/heads/main %s refs/heads/main %s\n' "$bad" "$good" \
+   | (cd "$src" && TEST_DRIVER_GIT="$real_git" PATH="$tmp/noclone:$PATH" bash "$repo/githooks/pre-push") > "$tmp/output" 2>&1; then
+  no 'pre-push passed after a failed clone'
+elif [ "$(git -C "$src" symbolic-ref -q HEAD)" = refs/heads/main ]; then
+  ok 'pre-push stops on a failed clone and leaves the checkout alone'
+else no 'pre-push moved the real checkout after a failed clone'; fi
 
-# Exercise the real hook, with a tiny snapshot stand-in and a failing git read.
-mkdir -p -- "$tmp/clone/githooks"
-cp -- "$repo/githooks/pre-commit" "$tmp/clone/githooks/pre-commit"
-cat > "$tmp/clone/githooks/snapshot.sh" <<'SH'
-#!/usr/bin/env bash
-mkdir -p -- "$2/worktree"
-printf 'touch -- "$TEST_DRIVER_RAN"\n' > "$2/worktree/test.sh"
-SH
-if HARNESS_FULL_PRE_COMMIT=1 TEST_DRIVER_REPO="$tmp/clone" TEST_DRIVER_GIT="$real_git" TEST_DRIVER_RAN="$tmp/ran" \
-   PATH="$tmp/bin:$PATH" bash "$tmp/clone/githooks/pre-commit" > "$tmp/output" 2>&1; then
-  no 'pre-commit refuses a failed local-env-vars read'
-elif [ ! -e "$tmp/ran" ] && grep -qF 'could not read local Git environment' "$tmp/output"; then
-  ok 'pre-commit refuses a failed local-env-vars read before running tests'
-else no 'pre-commit failed local-env-vars read: tests ran or diagnostic missing'; fi
+# Exercise the real hook with a failing git read: no test may run.
+if printf 'refs/heads/main %s refs/heads/main %s\n' "$good" "$good" \
+   | (cd "$src" && TEST_DRIVER_REPO="$src" TEST_DRIVER_GIT="$real_git" PATH="$tmp/bin:$PATH" \
+      bash "$repo/githooks/pre-push") > "$tmp/output" 2>&1; then
+  no 'pre-push refuses a failed local-env-vars read'
+elif grep -qF 'could not read local Git environment' "$tmp/output"; then
+  ok 'pre-push refuses a failed local-env-vars read before running tests'
+else no 'pre-push failed local-env-vars read: diagnostic missing'; cat -- "$tmp/output"; fi
 exit "$fail"

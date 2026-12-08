@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check the staged changes without testing or copying the whole tree by default.
+# Check staged whitespace and shell syntax; pre-push runs the full suite.
 set -euo pipefail
 
 repo="$(git rev-parse --show-toplevel)"
@@ -12,7 +12,7 @@ git diff --cached --raw -z --no-renames --no-abbrev --diff-filter=ACMT > "$scrat
 while IFS= read -r -d '' entry && IFS= read -r -d '' path; do
   read -r old_mode mode old_oid oid status <<< "$entry"
   case "$mode:$path" in
-    100644:*.sh|100755:*.sh|100644:githooks/pre-commit|100755:githooks/pre-commit) ;;
+    100644:*.sh|100755:*.sh|100644:githooks/pre-commit|100755:githooks/pre-commit|100644:githooks/pre-push|100755:githooks/pre-push) ;;
     *) continue ;;
   esac
   git cat-file blob "$oid" > "$scratch/script"
@@ -27,24 +27,3 @@ while IFS= read -r -d '' entry && IFS= read -r -d '' path; do
     exit 1
   fi
 done < "$scratch/changes"
-
-[ "${HARNESS_FULL_PRE_COMMIT:-0}" = 1 ] || exit 0
-
-# Opt-in full check: export the index so partial staging stays isolated.
-export HARNESS_TOOL="${HARNESS_TOOL:-$repo/bin/harness-tool}"
-snapshot="$scratch/snapshot"
-if ! bash -- "$repo/githooks/snapshot.sh" "$repo" "$snapshot"; then
-  echo 'pre-commit: could not export staged files; no tests were run' >&2
-  exit 1
-fi
-
-# A hook can inherit routes to the real index, worktree and object database.
-if ! git rev-parse --local-env-vars > "$snapshot/local-env-vars"; then
-  echo 'pre-commit: could not read local Git environment; no tests were run' >&2
-  exit 1
-fi
-while IFS= read -r name; do
-  unset "$name"
-done < "$snapshot/local-env-vars"
-cd "$snapshot/worktree"
-bash -- ./test.sh

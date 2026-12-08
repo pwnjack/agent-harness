@@ -25,5 +25,5 @@ case $before in *'|'*) ;; *) exit 0 ;; esac
 head=${before%%'|'*}
 if [[ $head =~ $pipefail ]] && [[ $head != *'+o pipefail'* ]]; then exit 0; fi
 
-harness_json -n --arg reason "A pipe comes before this git commit, and a pipeline reports only its last command's status: a failing check piped into grep or tail would not stop the commit. Run the check on its own (output to a file, then read the file) and chain the commit to that, or start the command with set -o pipefail." \
+jq -n --arg reason "A pipe comes before this git commit, and a pipeline reports only its last command's status: a failing check piped into grep or tail would not stop the commit. Run the check on its own (output to a file, then read the file) and chain the commit to that, or start the command with set -o pipefail." \
   '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'

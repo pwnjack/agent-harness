@@ -39,10 +39,9 @@ If Codex cannot review Claude's work, use a different Claude model (`opus`
 for Sonnet's work, `sonnet` for yours or Opus's); say it was same-family. Never
 use a reviewer that saw the implementation conversation.
 
-If no independent reviewer is available, run the checks and inspect the
-diff yourself. Report independent review as pending, not passed, and do not
-log it. Leave existing PR status unchanged; if authorised to open a PR,
-open it as a draft.
+With no independent reviewer, check the diff and run the checks yourself,
+and report independent review as pending, not passed: log nothing, leave PR
+status alone, and open any PR you are asked for as a draft.
 
 ## The brief
 
@@ -53,38 +52,27 @@ the implementer's report or test claims.
 
 > Read `~/.claude/harness/claude/skills/review/rubric.md` and follow it.
 > Report findings only; do not edit any file or post, approve or modify a PR.
-> This applies even when the caller is authorised to fix findings.
-> Run only checks known to leave the user's files and PR unchanged.
 
 Run it as role `review` through the `delegate` skill.
 
 ## Then
 
-A finding is not approval to change the agreed plan or extend the scope.
-Apply the `build` skill's plan correction and approval rule before fixing it.
-
 1. Check every finding against the code yourself and drop what does not hold.
-2. A standalone review (including `/review`) reports only: no edits, commits,
-   pushes or PR changes. Fix only what the user explicitly asks you to fix.
-   For a review called by `build`, fix every `must` that holds and every gap
-   against the spec or plan within approved scope. A fix follows the lazy
-   rules: root cause, smallest change, its test.
-3. In report-only work, use only checks that leave the user's files and PR
-   unchanged. Run checks that write files in a permitted disposable copy,
-   or report them as not checked. This also applies without a reviewer.
-   For each required check, reuse the latest applicable result only if it
-   passed: you must have run the same command yourself on the same resulting
-   tree, with unchanged test inputs and environment, and no fresh run
-   required. Otherwise, run the check again. Investigate unresolved failures
-   and rerun the affected checks; never hide a failure behind an older pass.
-   Worker claims do not count; required CI still runs. A fix that changed
-   the design goes back to the same reviewer once; anything smaller does not.
-4. Tell the user once: what was found, what held, what you fixed (if any),
-   and the remaining findings with the rubric's numbers, so they can pick
-   ("fix 2 and 5"). Posting a PR review, approving or merging requires
-   explicit authorisation.
-5. Log the yield only when authorised to fix findings. Report-only reviews
-   do not write a log. Use one line:
+2. A standalone review (including `/review`) only reports: no edits, commits,
+   pushes or PR changes until the user picks what to fix, and only checks
+   that leave the user's files unchanged. A review called by `build` fixes
+   every `must` that holds and every gap against the spec or plan; a fix that
+   departs from the plan follows `build`'s rule for plan changes. A fix
+   follows the lazy rules: root cause, smallest change, its test.
+3. Re-run the verification commands yourself unless the tree is unchanged
+   since they last passed; a worker's claim does not count. A fix that
+   changed the design goes back to the same reviewer once; anything smaller
+   does not.
+4. Tell the user once: what was found, what held, what you fixed, and the
+   remaining findings with the rubric's numbers, so they can pick
+   ("fix 2 and 5").
+5. Log the yield after a review that fixed findings (a report-only review
+   logs nothing), one line:
 
    ```bash
    state=${XDG_STATE_HOME:-$HOME/.local/state}; mkdir -p "$state"
