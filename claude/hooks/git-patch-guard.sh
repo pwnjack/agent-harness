@@ -48,5 +48,5 @@ while IFS= read -r segment; do
 done <<< "${lines//[;|&()\`]/$'\n'}"
 [ -n "$sub" ] || exit 0
 
-jq -n --arg reason "git $sub -p asks hunk by hunk and nobody can answer it here: it waits on the prompt, or reads an empty stdin and does nothing. To undo one change, restore the file from a copy made before the change (cp file backup; cp backup file) or edit it; to stage part of a file, use git apply --cached with a patch file." \
+harness_json -n --arg reason "git $sub -p asks hunk by hunk and nobody can answer it here: it waits on the prompt, or reads an empty stdin and does nothing. To undo one change, restore the file from a copy made before the change (cp file backup; cp backup file) or edit it; to stage part of a file, use git apply --cached with a patch file." \
   '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'

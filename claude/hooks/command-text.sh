@@ -5,7 +5,11 @@
 # into a space. Without a command string it exits 0, so the hook that sources
 # it stays silent.
 
-command=$(jq -r '.tool_input.command | strings' 2>/dev/null) || exit 0
+# The guards source this file with a path, so no dirname process is needed.
+harness_json_repo="${BASH_SOURCE[0]%/*}/../.."
+. "$harness_json_repo/lib/json.sh"
+
+command=$(harness_json -r '.tool_input.command | strings' 2>/dev/null) || exit 0
 [ -n "$command" ] || exit 0
 
 # Drop heredoc bodies: lines after <<WORD (or <<-WORD; WORD bare, quoted or

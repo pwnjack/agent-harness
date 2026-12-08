@@ -79,7 +79,12 @@ to use it. Decisions, lessons, traps and history go to memory.
 `test-budgets.sh` caps the global file at its recorded byte budget, fails on
 dated history in tracked Markdown, and checks shell scripts for non-portable
 flags. The four files in `EXEMPT` skip the portability check; new scripts
-target Bash 3.2 and jq.
+target Bash 3.2. The base JSON filters in setup and default hooks use
+`lib/json.sh`: it selects system `jq`, then falls back to the matching
+`bin/harness-tool` without changing the shipped filters. This is an internal
+subset of jq options, not a general jq replacement. `--brain`, uninstall
+recipes and some skills still use system `jq`. The CI matrix exercises
+fresh setup, upgrade and the installed hooks with no `jq` on PATH.
 
 Specs and plans for this repository live in `docs/specs/`, local and
 untracked.
