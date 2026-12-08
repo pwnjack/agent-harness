@@ -58,6 +58,9 @@ Run it as role `review` through the `delegate` skill.
 
 ## Then
 
+A finding is not approval to change the agreed plan or extend the scope.
+Apply the `build` skill's plan correction and approval rule before fixing it.
+
 1. Check every finding against the code yourself and drop what does not hold.
 2. Fix every `must` that holds, and every gap against the spec or plan. A fix
    follows the lazy rules: root cause, smallest change, its test.

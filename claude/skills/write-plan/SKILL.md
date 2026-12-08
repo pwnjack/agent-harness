@@ -48,4 +48,6 @@ does something the spec's Out of scope names. Say which line each one covers.
 
 ## 4. Approval
 
-The user approves the plan or changes it. Next: the `build` skill.
+Get the user's approval of the initial plan before building. Next: the
+`build` skill, which distinguishes mechanical corrections from changes that
+need renewed approval.
