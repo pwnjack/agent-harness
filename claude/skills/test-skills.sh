@@ -129,6 +129,10 @@ check "global: the skipped-and-risk footer ends reports of work or findings" \
   says "$g" 'End a report of work or findings with one or two lines'
 check "wrap-up: a session that made nothing skips inventory, cleanup and confirmation" \
   says "$here/wrap-up/SKILL.md" 'A session that changed nothing and started nothing (no edit, commit, pane, server, worktree or branch) skips steps 2 to 4. A resumed or compacted session cannot know that, and skips none.'
+check "wrap-up: the same verification rule applies to final checks" \
+  says "$here/wrap-up/SKILL.md" 'Run required checks unless their results meet the `review` skill'\''s verification rule; do not start a review.'
+check "wrap-up: failed or unrun required checks are reported, not passed" \
+  says "$here/wrap-up/SKILL.md" 'List unresolved failures, checks you could not run, and unmerged or unpushed work under pending.'
 check "delegate: an explore brief is the first line and the question" \
   says "$here/delegate/SKILL.md" 'A read-only `explore` brief needs only the first line, the question and where to look.'
 

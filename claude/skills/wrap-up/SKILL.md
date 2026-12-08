@@ -20,9 +20,10 @@ session cannot know that, and skips none.
 
 1. **Verify the final state.** `git status --short` shows what is
    uncommitted; `git log --oneline @{upstream}..` shows what is unpushed.
-   Re-run the project's checks only if the tree changed since they last
-   passed in this session. Unmerged or unpushed work is never deleted: it
-   goes under pending in the report.
+   Run required checks unless their results meet the `review` skill's
+   verification rule; do not start a review. List unresolved failures,
+   checks you could not run, and unmerged or unpushed work under pending.
+   Never delete unmerged or unpushed work.
 2. **Inventory what this session created**, by category, and look at each
    item before deciding:
 
