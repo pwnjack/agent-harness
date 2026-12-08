@@ -58,16 +58,28 @@ Codex delegation with an inherited model and the optional full staged check
 use one executable, `bin/harness-tool`. The same executable can replace
 `jq` during base setup and at runtime for the default integrations. If
 `jq` is installed, those paths continue to use it. Ordinary commits do not
-need either JSON backend. Download the `harness-tool-<system>-<arch>` archive from the
-[GitHub Actions run](https://github.com/pwnjack/agent-harness/actions/workflows/test.yml)
-that matches your checkout. Unpack the download and its `harness-tool.tar.gz`;
-place the extracted binary at `bin/harness-tool` in the checkout (create
-`bin/` if needed and run `chmod +x bin/harness-tool`).
-The executable needs neither Cargo nor Python. A local build, if you already
-use Rust, is `cargo build --release --locked --manifest-path tooling/Cargo.toml`;
-install `tooling/target/release/harness-tool` in the same place. Tests or individual invocations can use an absolute `HARNESS_TOOL` override,
-but setup without `jq` requires the binary in the checkout so future agent
-sessions do not depend on the setup environment.
+need either JSON backend.
+
+Use a tagged checkout (`harness-tool-v<version>`) and download its binary and
+matching `.sha256` file from [GitHub Releases](https://github.com/pwnjack/agent-harness/releases)
+into the same directory. Assets are named
+`harness-tool-v<version>-<system>-<arch>`, with `linux` or `macos` and
+`x86_64` or `aarch64` (ARM64). From the checkout, run:
+
+```sh
+bash tooling/release.sh install ~/Downloads
+./setup.sh
+```
+
+The installer verifies SHA-256 and the executable version before replacing
+`bin/harness-tool`. It also works offline with downloaded files. To upgrade,
+switch the same checkout to the new tag and repeat both commands. For an
+untagged checkout, use the asset pair from the [Actions run](https://github.com/pwnjack/agent-harness/actions/workflows/test.yml)
+for that exact commit, or build locally with
+`cargo build --release --locked --manifest-path tooling/Cargo.toml` and put
+`tooling/target/release/harness-tool` at `bin/harness-tool`. Individual
+invocations can use an absolute `HARNESS_TOOL` override, but setup without
+`jq` requires the checkout-local binary.
 
 ## Finding your way
 

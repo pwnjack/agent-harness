@@ -89,6 +89,15 @@ fresh setup, upgrade and the installed hooks with no `jq` on PATH.
 Specs and plans for this repository live in `docs/specs/`, local and
 untracked.
 
+## Native helper releases
+
+For a new release, update the version in `tooling/Cargo.toml` and
+`tooling/Cargo.lock` if needed. Run **Test** on `main` via **Run workflow**
+and enter that version. Only a successful four-target run on `main` can
+create a draft. It is pinned to the tested commit; review its four binaries
+and four checksums before publishing the draft and creating the matching
+`harness-tool-v<version>` tag. Do not reuse a version for different builds.
+
 ## Status lines and sidebar
 
 `claude/statusline.sh` prints the model and effort, the context as a one-cell
