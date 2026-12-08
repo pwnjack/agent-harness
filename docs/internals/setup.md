@@ -76,9 +76,9 @@ session too, so a plugin is enabled in the project that needs it, not here.
 Tracked files are a manual for the agent: they describe what exists and how
 to use it. Decisions, lessons, traps and history go to memory.
 
-`test-budgets.sh` caps the global file at its recorded byte budget, fails on
-dated history in tracked Markdown, and checks shell scripts for non-portable
-flags. The four files in `EXEMPT` skip the portability check; new scripts
+`test-budgets.sh` caps the global file, each skill and the review rubric at
+their recorded byte budgets, fails on dated history in tracked Markdown, and
+checks shell scripts for non-portable flags. The four files in `EXEMPT` skip the portability check; new scripts
 target Bash 3.2 and jq.
 
 Specs and plans for this repository live in `docs/specs/`, local and

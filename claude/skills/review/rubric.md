@@ -8,12 +8,12 @@ server, a browser, a build, the network) goes under `Not checked`.
 
 - Review what the brief names: a diff, a commit, a branch, or, for a lean
   review, whole files or folders.
-- When the brief names a spec or plan, read it first. Something it requires
-  that the change does not do, or does differently, is a `must`; something
-  it rules out that the change adds is a `should`.
+- Read the spec or plan the brief names first. What it requires that the
+  change does not do, or does differently, is a `must`; what it rules out
+  that the change adds is a `should`.
 - Read the code the change touches, not only the diff: callers of every
   changed function, what it calls, its tests and docs. When a signature,
-  output or behaviour changes, grep every caller; untouched code can break.
+  output or behaviour changes, grep every caller.
 - Judge load against what the repository expects, from one person running a
   script to many processes at once, and say which load you assumed.
 
@@ -31,16 +31,14 @@ server, a browser, a build, the network) goes under `Not checked`.
    write, a bug fix) with no test that fails when it breaks. One good test,
    not coverage.
 5. **Speed:** a real slowdown is a finding; a small win is nice to have.
-6. **Lean:** code that should not exist or could be smaller.
-   - delete: dead code, unused options or flags, speculative features
-   - reuse: the repository already has it (name the path)
-   - stdlib: the language, the shell or a standard tool already does it; a
-     dependency for a few lines
-   - yagni: an abstraction with one user, config nobody sets, a wrapper that
-     only forwards
-   - merge: near-copies that must change together
-   - split: one function doing unrelated jobs; split by job, never by length
-   - say once: comments or docs that repeat the code or each other
+6. **Lean:** code that should not exist or could be smaller: dead code and
+   unused options (delete); what the repository already has (reuse, name the
+   path); what the language, shell or a standard tool does, or a dependency
+   for a few lines (stdlib); an abstraction with one user, config nobody
+   sets, a wrapper that only forwards (yagni); near-copies that must change
+   together (merge); one function doing unrelated jobs (split by job, never
+   by length); comments or docs that repeat the code or each other (say
+   once).
 
 A lean finding keeps the behaviour: say how the simpler form handles what the
 old one did (errors, edge input, the portability the repository requires), or
@@ -48,13 +46,13 @@ name what it drops.
 
 ## Before reporting
 
-- Every finding needs a concrete case: this input or situation gives this
-  wrong result, or these lines can go and nothing changes. No case, no
-  finding.
+- Every finding needs a concrete case: this input gives this wrong result,
+  or these lines can go and nothing changes. No case, no finding.
 - Re-read the lines: the caller exists, the value can be empty, the code is
   unused.
-- Propose the smallest fix that works, preferring one that deletes code.
-  Never add a layer, option or dependency the problem does not need.
+- Propose the smallest fix that works, preferring one that deletes code or
+  text. Never add a layer, option, dependency or procedure the problem does
+  not need.
 - No style taste, no "consider", no vague worries. A documented, deliberate
   limit is a decision, not a finding, unless the expected load crosses it.
 
@@ -72,9 +70,6 @@ Each is one string, in `concerns` when the report is JSON:
 
 End the summary with `Verdict: ship.` or `Verdict: fix <numbers> first.`,
 then `Lean: -<N> lines possible.` when there are lean findings, and
-`Not checked: <what>` when something that mattered could not be checked.
-
-## Lean review
-
-When the brief asks for a lean review, look for group 6 only, on the files it
-names, read whole. A bug found on the way is still reported, as must.
+`Not checked: <what>` when something that mattered could not be checked. A
+lean review looks for group 6 only, on the files it names, read whole; a bug
+found on the way is still a must.

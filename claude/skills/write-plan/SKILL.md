@@ -6,24 +6,22 @@ description: Turn an approved spec, or a decided change too big to say in three 
 # Write plan
 
 From a decided change to tasks someone with none of this conversation could
-carry out. The plan is appended to the spec's file under `## Plan`, so the
-reviewer reads one file. No spec, because nothing was left to design: write
-the plan alone in `docs/specs/<slug>.md`, or where the project keeps its
-specs, under a two-line goal that stands in for the spec below. A scope that
-fits in three lines, or steps the user approved, needs no plan: the `build`
-skill.
+carry out, appended to the spec's file under `## Plan` so the reviewer reads
+one file. No spec, because nothing was left to design: write the plan alone
+in `docs/specs/<slug>.md`, or where the project keeps its specs, under a
+two-line goal. A scope that fits in three lines, or steps the user approved,
+needs no plan: the `build` skill.
 
 ## 1. Scope
 
-Read the code the spec touches, then list every place the change must reach:
-callers, tests, fixtures, config, exports, migrations, docs, copy. A place
-missing here is a bug later. Anything the spec did not foresee goes back to
-the user before the plan is written.
+Read the code the spec touches and list every place the change must reach:
+callers, tests, fixtures, config, exports, migrations, docs, copy. Anything
+the spec did not foresee goes back to the user before the plan is written.
 
 ## 2. Tasks
 
-The fewest tasks that cover the scope, in an order where the project's checks
-pass after each one. Each task is one commit:
+The fewest tasks that cover the scope, ordered so the project's checks pass
+after each; one commit each:
 
 ```
 ### <n>. <what is true when it is done>
@@ -34,18 +32,17 @@ Risky:  <only for a data migration, auth or access rules, money, or deleting
         user data: what could go wrong>
 ```
 
-- Name things exactly: paths, functions, tables, routes, the copy a screen
-  shows.
-- No code in the plan, except a signature or schema that two tasks share.
+- Exact names: paths, functions, tables, routes, the copy a screen shows.
+- No code, except a signature or schema two tasks share.
 - A task that adds non-trivial logic names its test in Check.
-- Say which tasks do not depend on each other; those may run in parallel.
-- Deleting and reusing come before adding. A task with nothing to check is
-  not a task: fold it into the one that needs it.
+- Say which tasks are independent; those may run in parallel.
+- Deleting and reusing come before adding. A task with nothing to check
+  folds into the one that needs it.
 
-## 3. Check the plan against the spec
+## 3. Check against the spec
 
-Every Acceptance line of the spec is covered by a task's Check, and no task
-does something the spec's Out of scope names. Say which line each one covers.
+Every Acceptance line is covered by a task's Check (say which), and no task
+does what Out of scope names.
 
 ## 4. Approval
 
