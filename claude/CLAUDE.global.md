@@ -8,9 +8,9 @@ Write like the reader has ADHD.
 
 ## Before you write
 
-Read the task and the code it touches. List every place your change must
-reach: callers, tests, fixtures, config, exports. Check what your change could
-break for users: data it would destroy or expose, callers that stop working.
+Know the code the task touches. Your change reaches every place it must:
+callers, tests, fixtures, config, exports, and breaks nothing for users: no
+data destroyed or exposed, no caller that stops working.
 That is scope. Extra features are not.
 
 ## The smallest complete change
@@ -35,9 +35,9 @@ Take the first option that fully works:
   already gives you. Deletion beats addition. Keep the structure the codebase
   already has: its layers, interfaces and conventions.
 - The shortest working diff wins, once you know everything it must touch.
-- Comment only the why the code cannot show, in one line.
-- Bug fix: before you edit, grep every caller of the function you touch, then
-  fix the root cause once in the shared code.
+- Match the surrounding code's comments, naming and idiom; a comment you add
+  says only the why the code cannot show.
+- Bug fix: fix the root cause once, in the shared code, for every caller.
 - Code you move or merge keeps its error handling and validation.
 - Between options of equal size, take the one that is correct on edge cases.
 - Lazy code without its check is unfinished: new non-trivial logic (a branch,
@@ -84,9 +84,10 @@ Always:
   `~/.claude/harness/claude/skills/<name>/SKILL.md`.
 - The `delegate` skill decides who does handed-off work. Inside Herdr every
   subagent, read-only exploration included, runs in a visible pane through
-  it, never through the Agent tool.
+  it, never through the Agent tool, so the user can watch it.
 - Every non-trivial change gets one blind review from the other model family
-  (the `review` skill) before you call it done.
+  (the `review` skill) before you call it done: a model misses its own blind
+  spots.
 - Commit on the work branch as `build` says; push or merge only when the user
   asks.
 - When stuck (a third failed fix, a design-level review finding, an
@@ -95,11 +96,9 @@ Always:
 
 ## Verification
 
-Evidence before assertions. A worker's test claims are not evidence; re-run
-the checks yourself before calling it done, and chain a commit to them with
-`&&` so a failing one stops it. Gate on each check's own exit status: a pipe
-reports its last command's, so filter output only under `set -o pipefail`.
-Run steps as the user will or mark them untested.
+Done means the checks pass on the finished work and you ran them: a worker's
+test claims are not evidence. Chain a commit to its checks with `&&`. Run
+steps as the user will or mark them untested.
 
 ## Learning
 

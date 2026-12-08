@@ -27,7 +27,6 @@ For a branch or PR, pin both commit IDs in the brief and use
 `git diff <base-sha>...<head-sha> --`. An unknown stack base or a commit you
 cannot resolve is asked about or reported as not checked, never replaced by
 the default branch.
-Review one task early only when the plan marks it risky.
 
 ## Who
 

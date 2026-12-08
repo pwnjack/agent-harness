@@ -22,22 +22,23 @@ in this conversation.
 
 A branch off the integration branch (`main` unless the project names
 another); a worktree only when another session shares the checkout or tasks
-run in parallel. Running this skill is the user's yes to commit there;
+run in parallel (each worker gets its own). Running this skill is the user's yes to commit there;
 nothing is pushed or merged unasked.
 
 ## 2. Each task, in order
 
 1. **Do it** yourself when it is small or needs this conversation;
    otherwise hand it off with the `delegate` skill, the plan file and task
-   number (or the approved step and its check) in the brief. One task at a
-   time, unless the user asks for parallel work: then a worktree and branch
-   per worker, merged in plan order.
+   number (or the approved step and its check) in the brief. Tasks the plan
+   marks independent may run in parallel, merged in plan order.
 2. **Check it**: its Check passes, and the diff does the whole task and
-   nothing else. Fix it now, not after the next task.
+   nothing else.
 3. **Commit it**, chained to the check, one commit per task in the
    project's message style.
-4. **Risky task** (the plan says so): run the `review` skill on that commit
-   before going on.
+
+Don't pause between tasks to report or ask to continue; stop only for a plan
+change, a failure you cannot fix, or an approval (push, merge, an expensive
+model).
 
 When the plan turns out wrong (a missing place, a Check that cannot pass),
 or you would build a detail differently, stop and fix the plan with the
@@ -49,8 +50,7 @@ and report it. Never improvise past it.
 
 1. Run the project's full checks, unless the last task already ran them on
    this same tree.
-2. Show each Acceptance line true with a command or the running thing, not
-   the diff.
+2. Show each Acceptance line true by running something, not by the diff.
 3. Run the `review` skill on the branch against the spec and plan, or your
    three lines or the approved steps.
 

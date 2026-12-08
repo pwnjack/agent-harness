@@ -29,7 +29,7 @@ Files:  <exact paths: create, change, delete>
 Reuses: <the existing helper, component or pattern, with its path>
 Check:  <the command to run and what it must show>
 Risky:  <only for a data migration, auth or access rules, money, or deleting
-        user data: what could go wrong>
+        user data: what could go wrong, for the reviewer to check>
 ```
 
 - Exact names: paths, functions, tables, routes, the copy a screen shows.
@@ -39,7 +39,7 @@ Risky:  <only for a data migration, auth or access rules, money, or deleting
 - Deleting and reusing come before adding. A task with nothing to check
   folds into the one that needs it.
 
-## 3. Check against the spec
+## 3. Done when
 
 Every Acceptance line is covered by a task's Check (say which), and no task
 does what Out of scope names.

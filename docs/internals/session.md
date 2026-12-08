@@ -28,8 +28,8 @@
   plan alone there for a decided change, and `review` hands that one path to
   the reviewer.
 - **One review per change.** `build` checks each task itself and commits it;
-  `review` runs once on the requested diff, and earlier only on a task the
-  plan marks risky. For a stacked PR it uses that PR's base, not the default
+  `review` runs once, on the finished change; a task the plan marks risky
+  has its risks named for that reviewer. For a stacked PR it uses that PR's base, not the default
   branch; the whole stack is a separate review scope. A standalone review
   reports findings without changing the code or PR unless fixes are explicitly
   requested. A review called by `build` still fixes blockers within approved

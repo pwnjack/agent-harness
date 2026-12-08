@@ -6,7 +6,7 @@ description: Hand implementation, review or exploration to another model (Claude
 # Delegate
 
 Do trivial, ambiguous and architectural work yourself. Hand off what a brief
-can fully describe.
+can fully describe: a worker starts without this conversation.
 
 ## Who
 
@@ -21,10 +21,9 @@ not a rule; a model or effort the user names wins.
 
 - Codex when the brief is self-contained; Claude when the work needs judgement
   about this repository's conventions.
-- A worker that falls short: first make sure it can check its own work (a
-  test, a build, a script). Then one step up: the next effort level, or from
-  `high` the next model at `medium`. With no model above, `sol` goes to
-  `xhigh` and Opus stops. If that falls short too, stop and tell the user.
+- A worker that falls short: first make sure it can check its own work.
+  Then one step up: the next effort level, or from `high` the next model at
+  `medium`. With no model above, `sol` goes to `xhigh` and Opus stops. If that falls short too, stop and tell the user.
 - Only the names in the table run freely. Any other (`fable`, `astra`,
   anything new) runs only when the user asks for it by name, or says yes to
   the `fable` proposal the global instructions allow when stuck; `pane.sh`
@@ -37,7 +36,7 @@ Workers share none of this conversation. Write the brief to
 
 ```
 [LEAF WORKER — DO NOT DELEGATE]
-## Goal          what must be true when done
+## Goal          what must be true when done, why, and whether speed or depth matters more
 ## Context       repo path, the spec or plan file and the task number, relevant files, constraints
 ## Out of scope  what not to touch
 ## Acceptance criteria

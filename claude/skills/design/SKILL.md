@@ -24,14 +24,15 @@ in three lines.
 
 ## 2. Grill
 
-Run the `grill` skill on the approach the user picked; its decision list
-becomes the spec's Decisions. An early yes ("build it") skips the questions
+While decisions are still open, run the `grill` skill on the approach the
+user picked; its decision list becomes the spec's Decisions. An early yes ("build it") skips the questions
 to the user, not the attack list: answer it from the code and put what stays
 open in the spec.
 
 ## 3. Spec
 
-Each part as short as it can be and still be checked; an empty one says
+Each part as short as it can be and still be checked, read by an
+implementer and a reviewer with none of this conversation; an empty one says
 "none".
 
 1. **Goal.** What must be true when done, and for whom.
@@ -43,9 +44,6 @@ Each part as short as it can be and still be checked; an empty one says
 5. **Risks.** Data it could destroy or expose, callers that could break, and
    what prevents each.
 6. **Acceptance.** One statement a test or a person can check per line.
-
-Re-read it as the implementer: fix any line that reads two ways or depends
-on something the spec never says.
 
 ## 4. Approval
 

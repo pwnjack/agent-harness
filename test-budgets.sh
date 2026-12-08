@@ -2,7 +2,7 @@
 # Keep always-loaded instructions small and new shell code portable to macOS.
 set -uo pipefail
 
-BUDGET_GLOBAL=5294
+BUDGET_GLOBAL=5200
 BUDGET_SKILLS='build/SKILL.md:2900 delegate/SKILL.md:4000 design/SKILL.md:2300
 grill/SKILL.md:1900 handover/SKILL.md:2400 learn/SKILL.md:2800 review/SKILL.md:3900
 wrap-up/SKILL.md:3800 write-plan/SKILL.md:2100 review/rubric.md:3800'
