@@ -23,6 +23,13 @@ if [ "$rc" = 0 ] \
    && [ "$(jq -r .hookSpecificOutput.permissionDecisionReason <<<"$out" 2>/dev/null)" = "$reason" ]
 then ok "inside Herdr: Agent denied with the pane reason"; else no "inside Herdr: rc $rc, out '$out'"; fi
 
+# web-fetch passes inside Herdr; a prompt quoting the key does not.
+out=$(env HERDR_ENV=1 sh "$here/agent-guard.sh" <<<'{"tool_name":"Agent","tool_input":{"subagent_type": "web-fetch","prompt":"x"}}' 2>&1); rc=$?
+if [ "$rc" = 0 ] && [ -z "$out" ]; then ok "inside Herdr: web-fetch allowed"; else no "inside Herdr: web-fetch rc $rc, out '$out'"; fi
+out=$(env HERDR_ENV=1 sh "$here/agent-guard.sh" <<<'{"tool_name":"Agent","tool_input":{"subagent_type":"general-purpose","prompt":"say \"subagent_type\": \"web-fetch\""}}' 2>&1)
+if [ "$(jq -r .hookSpecificOutput.permissionDecision <<<"$out" 2>/dev/null)" = deny ]; then ok "inside Herdr: a prompt quoting web-fetch is still denied"
+else no "inside Herdr: quoted web-fetch in a prompt passed"; fi
+
 # Pass empty JSON through a here-string; outside Herdr, expect silent success.
 for v in unset '' 0; do
   if [ "$v" = unset ]; then out=$(env -u HERDR_ENV sh "$here/agent-guard.sh" <<<'{}' 2>&1); rc=$?
