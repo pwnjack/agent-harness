@@ -41,9 +41,10 @@ nothing is pushed or merged unasked.
 Correct a reversible mechanical error (such as a wrong file path) only if
 the agreed outcome, acceptance criteria, risk and scope stay the same.
 Update the written plan before proceeding and run the corrected task's Check
-before committing. Report the correction with the change. If any of those
-boundaries changes or you cannot tell whether it does, stop and get the
-user's approval for the revised plan.
+before committing. Report the correction with the change. For any other
+departure from the agreed plan, or if you are unsure it qualifies, stop and
+get the user's approval before changing the plan or implementing the fix.
+This also applies to fixes proposed in review.
 
 ## 3. The whole change
 

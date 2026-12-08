@@ -93,8 +93,10 @@ check "write-plan: initial plan approval comes before building" \
   says "$here/write-plan/SKILL.md" "Get the user's approval of the initial plan before building."
 check "build: mechanical corrections preserve approval boundaries and the check gate" \
   says "$here/build/SKILL.md" "Correct a reversible mechanical error (such as a wrong file path) only if the agreed outcome, acceptance criteria, risk and scope stay the same. Update the written plan before proceeding and run the corrected task's Check before committing."
-check "build: changed or uncertain boundaries require renewed approval" \
-  says "$here/build/SKILL.md" "If any of those boundaries changes or you cannot tell whether it does, stop and get the user's approval for the revised plan."
+check "build: any other or uncertain plan departure requires renewed approval" \
+  says "$here/build/SKILL.md" "For any other departure from the agreed plan, or if you are unsure it qualifies, stop and get the user's approval before changing the plan or implementing the fix. This also applies to fixes proposed in review."
+check "review: findings do not authorise a plan or scope change" \
+  says "$here/review/SKILL.md" 'A finding is not approval to change the agreed plan or extend the scope. Apply the `build` skill'\''s plan correction and approval rule before fixing it.'
 check "build: a three-line scope is the plan and the acceptance" \
   says "$here/build/SKILL.md" 'the request is the plan when its scope fits in three lines: say them (what changes, where, how it is checked) and start. They stand in for the plan and for the spec'
 check "build: an unknown cause is found first" \
