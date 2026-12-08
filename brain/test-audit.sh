@@ -335,16 +335,19 @@ here_audit() { # directory
 }
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-# The audit skips -tmp keys based on the physical path. Some systems link
-# /var/tmp to /tmp, so fall back to the test's own directory if needed.
+# The audit skips -tmp keys based on the physical path, and Git splits
+# ceiling directories on colons. Use a parent that works for both.
 work=
-for candidate in /var/tmp "$here"; do
+for candidate in /var/tmp "$tmp" "$here"; do
   parent=$(cd -- "$candidate" && pwd -P) || continue
-  case "$parent" in /tmp*) continue ;; esac
+  case "$parent" in
+    *:*) parent=${parent%%:*}; parent=${parent%/*} ;;
+  esac
+  case "$parent" in ''|/|/tmp*) continue ;; esac
   work=$(mktemp -d "$parent/test-audit.XXXXXX") && break
 done
 if [ -z "$work" ]; then
-  no '--here: need a writable fixture directory outside physical /tmp*'
+  no '--here: need a writable, colon-free fixture directory outside physical /tmp*'
   exit "$fail"
 fi
 trap 'rm -rf -- "$tmp" "$work"' EXIT
