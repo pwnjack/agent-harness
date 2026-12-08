@@ -11,11 +11,22 @@ a rename, a config tweak) needs none.
 
 ## What
 
-The whole change, once, when it is complete:
+Review the whole change once, within the requested scope:
 
-- a branch: `git diff <main>...<branch>`, with its spec or plan file
-- uncommitted work: `git diff HEAD`, plus `git status --short` for new files
-- a commit: `git show <sha>`
+- A PR, or a branch with a matching open PR: use the PR's actual base and
+  head commits from its metadata, not the default branch. For a stacked PR
+  this leaves its parent's changes out of the diff.
+- A branch without a PR: use the base named by the user or plan; otherwise
+  use the project's integration branch for ordinary, unstacked work.
+- The whole stack: compare its tip to the integration branch only when the
+  request covers the whole stack.
+- Uncommitted work: `git diff HEAD`, plus `git status --short` for new files.
+- A commit: `git show <sha>`.
+
+For a branch or PR, pin both commit IDs in the brief and use
+`git diff <base-sha>...<head-sha> --` with its spec or plan file. If the stack
+base is unknown or a named commit cannot be resolved, clarify the scope
+or report it as not checked; do not silently fall back to the default branch.
 
 Review a single task before the rest only when the plan marks it risky (a
 data migration, auth or access rules, money, deleting user data).
