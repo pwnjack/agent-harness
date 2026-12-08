@@ -17,7 +17,7 @@ printf '%s\n' "\$line" >> '$tmp/calls'
 if [ "\${HERDR_STUB_HANG:-}" = 1 ]; then exec sleep 30; fi
 printf 'claude: current\ncodex: current\n'
 EOS
-chmod +x -- "$tmp"/bin/*
+chmod +x "$tmp"/bin/*
 export PATH="$tmp/bin:$PATH"
 unset HERDR_CONFIG_PATH HERDR_PANE_ID HERDR_SOCKET_PATH HARNESS_ROLE HARNESS_SIDEBAR_SYNC HERDR_STUB_HANG
 export GIT_CEILING_DIRECTORIES="$tmp"
@@ -98,5 +98,28 @@ out=$(line --argjson n "$now" '.rate_limits.seven_day={used_percentage:44,resets
 case $out in *"44% +44 · "*) ok "weekly pace clamps a far reset to nothing elapsed";; *) no "weekly pace clamps a far reset to nothing elapsed: $out";; esac
 out=$(line '.rate_limits.seven_day={used_percentage:44}')
 case $out in *"44% -"*|*"44% +"*) no "weekly pace needs the reset time: $out";; *"7d"*"44%"*) ok "weekly pace needs the reset time";; *) no "weekly pace needs the reset time: $out";; esac
+
+# Colour thresholds are based on the rounded, signed pace number.
+for row in '44:2;37:-6' '56:38;5;179:+6' '75:38;5;173:+25'; do
+  use=${row%%:*}; rest=${row#*:}; colour=${rest%%:*}; delta=${rest#*:}
+  out=$(jq --argjson u "$use" '.rate_limits.seven_day.used_percentage=$u' <<<"$base" | bash "$statusline")
+  case $out in *$'\e['"${colour}m$delta"$'\e[0m'*) ok "weekly pace colour ($delta)";; *) no "weekly pace colour ($delta): $out";; esac
+done
+
+# Reset labels should work with the runner's native date implementation.
+# Choose 01:05 UTC tomorrow, so the weekday and zero-padding are predictable.
+tomorrow=$((now / 86400 + 1))
+at=$((tomorrow * 86400 + 3900))
+days=(Thu Fri Sat Sun Mon Tue Wed)
+weekday=${days[$((tomorrow % 7))]}
+timed=$(jq -cn --argjson t "$at" '{rate_limits:{five_hour:{used_percentage:61.5,resets_at:$t}}}')
+reset_line() { TZ=UTC LC_ALL=C bash "$statusline" <<<"$timed" | strip; }
+
+out=$(reset_line)
+case $out in *"62%"*"· $weekday 01:05"*) ok "reset uses local weekday and 24-hour time";; *) no "24-hour reset: $out";; esac
+mkdir -p "$HOME/.config/options"
+printf '12h\n' > "$HOME/.config/options/clock"
+out=$(reset_line)
+case $out in *"· $weekday 1:05AM"*) ok "12-hour reset drops the leading zero";; *) no "12-hour reset: $out";; esac
 
 exit "$fail"
