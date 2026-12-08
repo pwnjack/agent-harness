@@ -39,6 +39,9 @@ jobs:
           bash ./test-driver.sh
       - name: Check setup and hooks without jq
         run: bash ./test-no-jq.sh
+      - name: Check status-line rendering on other targets
+        if: ${{ !matrix.full }}
+        run: bash claude/test-statusline.sh
       - name: Run the full suite
         if: matrix.full
         run: |

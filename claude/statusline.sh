@@ -5,10 +5,11 @@
 # The session's time locale, kept for naming reset days before LC_ALL=C below.
 time_locale=${LC_ALL:-${LC_TIME:-${LANG:-C}}}
 export LC_ALL=C   # Use the C locale for numeric formatting.
-harness_json_repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+status_path=${BASH_SOURCE[0]}
+case "$status_path" in */*) ;; *) status_path="./$status_path" ;; esac
+harness_json_repo="${status_path%/*}/.."
 . "$harness_json_repo/lib/json.sh"
 
-input=$(cat)
 IFS=$'\x1f' read -r model effort cwd used total win cache_seen cache_warm cache_at cache_cold_tok \
   fiveh fiveh_at week week_at < <(
   harness_json -r '[
@@ -27,16 +28,14 @@ IFS=$'\x1f' read -r model effort cwd used total win cache_seen cache_warm cache_
     (.rate_limits.five_hour.resets_at // ""),
     (.rate_limits.seven_day.used_percentage // ""),
     (.rate_limits.seven_day.resets_at // "")
-  ] | map(tostring) | join("\u001f")' <<<"$input"
+  ] | map(tostring) | join("\u001f")'
 )
 
-# Feed the herdr sidebar; the reporter detaches its own Herdr call.
-reporter="$(dirname "${BASH_SOURCE[0]}")/../herdr/sidebar-report.sh"
-bash "$reporter" "$cwd" "$model" "$effort" claude </dev/null >/dev/null 2>&1 || true
-
-fmt_tok() { awk -v n="$1" 'BEGIN{if(n>=1000000)printf"%.1fM",n/1000000;else if(n>=1000)printf"%.0fk",n/1000;else printf"%d",n}'; }
-# seconds until an epoch timestamp, as 2d3h / 2h14m / 9m
-fmt_left() { awk -v t="$1" -v now="$(date +%s)" 'BEGIN{s=t-now;if(s<0)s=0;d=int(s/86400);h=int(s%86400/3600);m=int(s%3600/60);if(d>0)printf"%dd%dh",d,h;else if(h>0)printf"%dh%dm",h,m;else printf"%dm",m}'; }
+# Avoid even starting the reporter outside a Herdr pane.
+if [ -n "${HERDR_PANE_ID:-}" ]; then
+  bash "$harness_json_repo/herdr/sidebar-report.sh" "$cwd" "$model" "$effort" claude \
+    </dev/null >/dev/null 2>&1 || true
+fi
 
 # ANSI palette
 DIM=$'\033[2;37m'
@@ -48,16 +47,7 @@ ORG=$'\033[38;5;173m'   # soft amber
 RED=$'\033[38;5;167m'   # soft rose-red
 BLU=$'\033[38;5;110m'   # soft steel blue: context's base, apart from the usage bars
 MAG=$'\033[38;5;140m'   # muted purple
-# rate-limit colour: green < 50, yellow >= 50, orange >= 80, red >= 90
-hue() { awk -v p="$1" -v g="$GRN" -v y="$YEL" -v o="$ORG" -v r="$RED" 'BEGIN{if(p>=90)print r;else if(p>=80)print o;else if(p>=50)print y;else print g}'; }
-# context colour: blue < 50, yellow >= 50, orange >= 70, red >= 85
-hue_ctx() { awk -v p="$1" -v g="$BLU" -v y="$YEL" -v o="$ORG" -v r="$RED" 'BEGIN{if(p>=85)print r;else if(p>=70)print o;else if(p>=50)print y;else print g}'; }
-# reasoning-effort colour: green = low, yellow = medium, orange = high, red = xhigh, purple = max
 hue_eff() { case "$1" in low) echo "$GRN";; medium) echo "$YEL";; high) echo "$ORG";; xhigh) echo "$RED";; max) echo "$MAG";; *) echo "$DIM";; esac; }
-# prompt-cache colour by seconds left before the prefix goes cold: green > 15 min, yellow > 5 min, orange after
-hue_cache() { awk -v t="$1" -v now="$(date +%s)" -v g="$GRN" -v y="$YEL" -v o="$ORG" 'BEGIN{s=t-now;if(s>900)print g;else if(s>300)print y;else print o}'; }
-# weekly-pace colour: dim up to 5 points ahead of the elapsed week (or behind it), yellow > 5 ahead, orange > 15 ahead
-hue_pace() { awk -v d="$1" -v n="$DIM" -v y="$YEL" -v o="$ORG" 'BEGIN{if(d>15)print o;else if(d>5)print y;else print n}'; }
 
 # FiraCode's own progress bar (U+EE00-EE05): an outlined, round-ended bar
 # whose cells fill from the left. Empty left/middle/right, then filled
@@ -66,12 +56,9 @@ PB=($'\xee\xb8\x80' $'\xee\xb8\x81' $'\xee\xb8\x82'
     $'\xee\xb8\x83' $'\xee\xb8\x84' $'\xee\xb8\x85')
 BAR_CELLS=8
 
-# bar <percent> <colour>: the whole bar in one colour with a continuous outline.
-# The cell count rounds percent/100*(n-0.6)+0.4 to the nearest integer,
-# clamped to 0..n, with zero percent producing no filled cells.
+# bar <filled-cells> <colour>: the whole bar in one colour with a continuous outline.
 bar() {
-  local filled i k out=""
-  filled=$(awk -v u="$1" -v n="$BAR_CELLS" 'BEGIN{f=int(u/100*(n-0.6)+0.4+0.5);if(u<=0)f=0;if(f<0)f=0;if(f>n)f=n;print f}')
+  local filled=$1 i k out=""
   for ((i = 1; i <= BAR_CELLS; i++)); do
     if [ "$i" -eq 1 ]; then k=0; elif [ "$i" -eq "$BAR_CELLS" ]; then k=2; else k=1; fi
     [ "$i" -le "$filled" ] && k=$((k + 3))
@@ -80,43 +67,90 @@ bar() {
   printf '%s%s%s' "$2" "$out" "$R"
 }
 
-# pie <percent> <colour>: one cell for the context meter, a circle that fills
-# clockwise in eighths: nf-md-circle_outline, then nf-md-circle_slice_1..8
-# (U+F0766, U+F0A9E-F0AA5), encoded as UTF-8 bytes.
+# One circle cell, filled clockwise in eighths (Nerd Font).
 PIE=($'\xf3\xb0\x9d\xa6' $'\xf3\xb0\xaa\x9e' $'\xf3\xb0\xaa\x9f'
      $'\xf3\xb0\xaa\xa0' $'\xf3\xb0\xaa\xa1' $'\xf3\xb0\xaa\xa2'
      $'\xf3\xb0\xaa\xa3' $'\xf3\xb0\xaa\xa4' $'\xf3\xb0\xaa\xa5')
-pie() {
-  local k; k=$(awk -v u="$1" 'BEGIN{k=int(u/12.5+0.5);if(k<0)k=0;if(k>8)k=8;print k}')
-  printf '%s%s%s' "$2" "${PIE[$k]}" "$R"
-}
 
 # prompt cache: nf-md-fire (U+F0238) while the cached prefix is warm,
 # nf-md-snowflake (U+F0717) once it has gone cold, encoded as UTF-8 bytes.
 FIRE=$'\xf3\xb0\x88\xb8'
 SNOW=$'\xf3\xb0\x9c\x97'
 
-# clock time of an epoch, with the weekday when it is not today; 12 h when
-# ~/.config/options/clock holds 12h
+# Only timed segments need the clock. Take one snapshot for remaining time,
+# cache warmth, weekly pace and the local day comparison.
+now=0 today='' clock=''
+if [ -n "$cache_at$fiveh_at$week_at" ]; then
+  read -r now today < <(date '+%s %Y-%m-%d')
+  if [ -n "$fiveh_at$week_at" ] && [ -r "$HOME/.config/options/clock" ]; then
+    clock=$(<"$HOME/.config/options/clock")
+  fi
+fi
+
+# Do all numeric formatting in one process. Keep the rendering (colours,
+# glyphs and separators) in Bash and leave the JSON backend interchangeable.
+if [ -n "$used" ] || [ -n "$cache_seen" ] || [ -n "$fiveh$week" ]; then
+  IFS=$'\x1f' read -r ctx_colour pie_index total_fmt win_fmt cache_colour cache_left cold_fmt \
+    five_colour five_cells five_left week_colour week_cells week_left wp wp_colour < <(
+    awk -v n="$BAR_CELLS" -v now="$now" -v ctx="$used" -v total="$total" -v win="$win" \
+        -v warm="$cache_warm" -v ca="$cache_at" -v cold="$cache_cold_tok" \
+        -v f="$fiveh" -v fa="$fiveh_at" -v w="$week" -v wa="$week_at" \
+        -v dim="$DIM" -v g="$GRN" -v y="$YEL" -v o="$ORG" -v r="$RED" -v b="$BLU" '
+    function clamp(x, low, high) { return x < low ? low : (x > high ? high : x) }
+    function hue(p, low, mid, high) { return p+0 >= high ? r : (p+0 >= mid ? o : (p+0 >= low ? y : g)) }
+    function cells(p) { return p <= 0 ? 0 : clamp(int(p/100*(n-0.6)+0.4+0.5), 0, n) }
+    function tokens(t) {
+      if (t == "") return ""
+      if (t >= 1000000) return sprintf("%.1fM",t/1000000)
+      if (t >= 1000) return sprintf("%.0fk",t/1000)
+      return sprintf("%d",t)
+    }
+    function left(t,    s,d,h,m) {
+      if (t == "") return ""
+      s=t-now; if(s<0)s=0
+      d=int(s/86400); h=int(s/3600)%24; m=int(s/60)%60
+      return d>0 ? sprintf("%dd%dh",d,h) : (h>0 ? sprintf("%dh%dm",h,m) : sprintf("%dm",m))
+    }
+    BEGIN {
+      OFS=sprintf("%c",31)
+      cc=ctx+0>=85 ? r : (ctx+0>=70 ? o : (ctx+0>=50 ? y : b))
+      if (warm != "" && int(ca)>now) {
+        s=ca-now
+        cache=s>900 ? g : (s>300 ? y : o)
+      } else cache=""
+      delta=w-clamp((1-(wa-now)/604800)*100,0,100)
+      if(delta>-0.5 && delta<0.5)delta=0
+      pace=wa!="" ? sprintf("%+.0f",delta) : ""
+      paceh=pace+0>15 ? o : (pace+0>5 ? y : dim)
+      print cc, clamp(int(ctx/12.5+0.5),0,8), tokens(total), tokens(win), \
+        cache, left(ca), tokens(cold), hue(f,50,80,90), cells(f), left(fa), \
+        hue(w,50,80,90), cells(w), left(wa), pace, paceh
+    }' </dev/null)
+fi
+
+# Linux and BSD date take different epoch arguments. One invocation returns
+# the calendar day, localized weekday and time; strip the 12 h leading zero
+# ourselves rather than relying on a platform-specific strftime flag.
 fmt_at() {
-  local f='%H:%M'
-  [ "$(cat "$HOME/.config/options/clock" 2>/dev/null)" = 12h ] && f='%-I:%M%p'
-  [ "$(date -d "@$1" +%F)" = "$(date +%F)" ] || f="%a $f"
-  LC_ALL=$time_locale date -d "@$1" +"$f"
+  local stamp=$1 fmt='%H:%M' day weekday time
+  local sep=$'\x1f' args=()
+  [[ $stamp =~ ^-?[0-9]+([.][0-9]+)?$ ]] || return 0
+  [ "$clock" = 12h ] && fmt='%I:%M%p'
+  case "$OSTYPE" in darwin*|*bsd*|dragonfly*) args=(-r "${stamp%.*}");;
+    *) args=(-d "@$stamp");;
+  esac
+  IFS=$sep read -r day weekday time < <(LC_ALL=$time_locale date "${args[@]}" "+%Y-%m-%d${sep}%a${sep}$fmt")
+  [ -n "$day" ] || return 0
+  [ "$clock" = 12h ] && time=${time#0}
+  [ "$day" = "$today" ] || printf '%s ' "$weekday"
+  printf '%s' "$time"
 }
 
-# rate-limit segment: label, percent, reset epoch, pace delta (7d only)
+# label, percentage, reset epoch, colour, filled cells, time left, pace
 limit() {
-  local c; c=$(hue "$2")
-  printf '%s%s%s %s %s%.0f%%%s' "$DIM" "$1" "$R" "$(bar "$2" "$c")" "$c" "$2" "$R"
-  [ -n "$4" ] && printf ' %s%s%s' "$(hue_pace "$4")" "$4" "$R"
-  [ -n "$3" ] && printf ' %s%s%s · %s%s' "$DIM" "${4:+· }" "$(fmt_left "$3")" "$(fmt_at "$3")" "$R"
-}
-
-# weekly pace: used percent minus the elapsed share of the 7-day window, as a
-# signed whole number; +6 means usage runs six points ahead of the clock.
-pace() {
-  awk -v u="$1" -v t="$2" -v now="$(date +%s)" 'BEGIN{e=(1-(t-now)/604800)*100;if(e<0)e=0;if(e>100)e=100;d=u-e;if(d>-0.5&&d<0.5)d=0;printf"%+.0f",d}'
+  printf '%s%s%s %s %s%.0f%%%s' "$DIM" "$1" "$R" "$(bar "$5" "$4")" "$4" "$2" "$R"
+  [ -n "$7" ] && printf ' %s%s%s' "$wp_colour" "$7" "$R"
+  [ -n "$3" ] && printf ' %s%s%s · %s%s' "$DIM" "${7:+· }" "$6" "$(fmt_at "$3")" "$R"
 }
 
 sep="${DIM} │ ${R}"
@@ -131,9 +165,8 @@ fi
 [ -n "$head" ] && parts+=("$head")
 
 if [ -n "$used" ]; then
-  cc=$(hue_ctx "$used")
-  ctx="$(pie "$used" "$cc") ${cc}$(printf '%.0f' "$used")%${R}"
-  [ -n "$total" ] && ctx="${ctx} ${B}$(fmt_tok "$total")${R}${win:+${DIM}/$(fmt_tok "$win")${R}}"
+  ctx="${ctx_colour}${PIE[$pie_index]}${R} ${ctx_colour}$(printf '%.0f' "$used")%${R}"
+  [ -n "$total_fmt" ] && ctx="${ctx} ${B}${total_fmt}${R}${win_fmt:+${DIM}/${win_fmt}${R}}"
   parts+=("$ctx")
 fi
 
@@ -142,19 +175,15 @@ fi
 # request re-caches. Booleans are compared in jq: its // would drop false. An
 # expiry already behind us is cold, whatever the last render's warm said.
 if [ -n "$cache_seen" ]; then
-  if [ -n "$cache_warm" ] && [ -n "$cache_at" ] && [ "${cache_at%.*}" -gt "$(date +%s)" ] 2>/dev/null; then
-    cc=$(hue_cache "$cache_at")
-    parts+=("${cc}${FIRE}${R} ${cc}$(fmt_left "$cache_at")${R}")
+  if [ -n "$cache_colour" ]; then
+    parts+=("${cache_colour}${FIRE}${R} ${cache_colour}${cache_left}${R}")
   else
-    parts+=("${BLU}${SNOW}${R}${cache_cold_tok:+ ${DIM}$(fmt_tok "$cache_cold_tok")${R}}")
+    parts+=("${BLU}${SNOW}${R}${cold_fmt:+ ${DIM}${cold_fmt}${R}}")
   fi
 fi
 
-[ -n "$fiveh" ] && parts+=("$(limit 5h "$fiveh" "$fiveh_at")")
-if [ -n "$week" ]; then
-  wp=""; [ -n "$week_at" ] && wp=$(pace "$week" "$week_at")
-  parts+=("$(limit 7d "$week" "$week_at" "$wp")")
-fi
+[ -n "$fiveh" ] && parts+=("$(limit 5h "$fiveh" "$fiveh_at" "$five_colour" "$five_cells" "$five_left" '')")
+[ -n "$week" ] && parts+=("$(limit 7d "$week" "$week_at" "$week_colour" "$week_cells" "$week_left" "$wp")")
 
 out=""
 for p in "${parts[@]}"; do out="${out:+$out$sep}$p"; done
