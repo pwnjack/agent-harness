@@ -335,9 +335,21 @@ here_audit() { # directory
 }
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-# The audit skips keys that start with -tmp, so these checkouts live elsewhere.
-work=$(mktemp -d /var/tmp/test-audit.XXXXXX) || exit 1
+# The audit skips -tmp keys based on the physical path. Some systems link
+# /var/tmp to /tmp, so fall back to the test's own directory if needed.
+work=
+for candidate in /var/tmp "$here"; do
+  parent=$(cd -- "$candidate" && pwd -P) || continue
+  case "$parent" in /tmp*) continue ;; esac
+  work=$(mktemp -d "$parent/test-audit.XXXXXX") && break
+done
+if [ -z "$work" ]; then
+  no '--here: need a writable fixture directory outside physical /tmp*'
+  exit "$fail"
+fi
 trap 'rm -rf -- "$tmp" "$work"' EXIT
+# The plain fixture must not discover the harness repository above it.
+export GIT_CEILING_DIRECTORIES="$work"
 mkdir -p -- "$work/repo.with_dots/sub/dir" "$work/plain"
 git init -q -b main -- "$work/repo.with_dots" || exit 1
 git -C "$work/repo.with_dots" -c user.name=T -c user.email=t@example.org commit -q --allow-empty -m fixture || exit 1
