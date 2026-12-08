@@ -89,6 +89,12 @@ check "write-plan: plans a decided change that has no spec" \
   says "$here/write-plan/SKILL.md" 'No spec, because nothing was left to design: write the plan alone'
 check "write-plan: sends a three-line scope to build" \
   says "$here/write-plan/SKILL.md" 'A scope that fits in three lines needs no plan: the `build` skill.'
+check "write-plan: initial plan approval comes before building" \
+  says "$here/write-plan/SKILL.md" "Get the user's approval of the initial plan before building."
+check "build: mechanical corrections preserve approval boundaries and the check gate" \
+  says "$here/build/SKILL.md" "Correct a reversible mechanical error (such as a wrong file path) only if the agreed outcome, acceptance criteria, risk and scope stay the same. Update the written plan before proceeding and run the corrected task's Check before committing."
+check "build: changed or uncertain boundaries require renewed approval" \
+  says "$here/build/SKILL.md" "If any of those boundaries changes or you cannot tell whether it does, stop and get the user's approval for the revised plan."
 check "build: a three-line scope is the plan and the acceptance" \
   says "$here/build/SKILL.md" 'the request is the plan when its scope fits in three lines: say them (what changes, where, how it is checked) and start. They stand in for the plan and for the spec'
 check "build: an unknown cause is found first" \

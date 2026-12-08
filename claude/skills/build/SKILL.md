@@ -38,9 +38,12 @@ nothing is pushed or merged unasked.
 4. **Risky task** (the plan says so): run the `review` skill on that commit
    before building on it.
 
-When the plan turns out wrong (a missing place, a task that cannot pass), or
-you are about to build a detail differently from what it specifies, stop, fix
-the plan with the user, then go on. Never improvise past it.
+Correct a reversible mechanical error (such as a wrong file path) only if
+the agreed outcome, acceptance criteria, risk and scope stay the same.
+Update the written plan before proceeding and run the corrected task's Check
+before committing. Report the correction with the change. If any of those
+boundaries changes or you cannot tell whether it does, stop and get the
+user's approval for the revised plan.
 
 ## 3. The whole change
 
