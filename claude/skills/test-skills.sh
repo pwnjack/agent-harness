@@ -97,6 +97,16 @@ check "build: any other or uncertain plan departure requires renewed approval" \
   says "$here/build/SKILL.md" "For any other departure from the agreed plan, or if you are unsure it qualifies, stop and get the user's approval before changing the plan or implementing the fix. This also applies to fixes proposed in review."
 check "review: findings do not authorise a plan or scope change" \
   says "$here/review/SKILL.md" 'A finding is not approval to change the agreed plan or extend the scope. Apply the `build` skill'\''s plan correction and approval rule before fixing it.'
+check "review: standalone is report-only unless fixes are explicit" \
+  says "$here/review/SKILL.md" 'A standalone review (including `/review`) reports only: no edits, commits, pushes or PR changes. Fix only what the user explicitly asks you to fix.'
+check "review: report-only runs do not write a log" \
+  says "$here/review/SKILL.md" 'Log the yield only when authorised to fix findings. Report-only reviews do not write a log.'
+check "review: a build review still fixes blockers within approved scope" \
+  says "$here/review/SKILL.md" 'For a review called by `build`, fix every `must` that holds and every gap against the spec or plan within approved scope.'
+check "review: the delegated reviewer does not edit or act on a PR" \
+  says "$here/review/SKILL.md" 'Report findings only; do not edit any file or post, approve or modify a PR.'
+check "review: potentially writing checks need isolation in report-only mode" \
+  says "$here/review/SKILL.md" "Run checks that write files in a permitted disposable copy, or report them as not checked. This also applies without a reviewer."
 check "build: a three-line scope is the plan and the acceptance" \
   says "$here/build/SKILL.md" 'the request is the plan when its scope fits in three lines: say them (what changes, where, how it is checked) and start. They stand in for the plan and for the spec'
 check "build: an unknown cause is found first" \
@@ -163,6 +173,16 @@ check "wrap-up: never pkill -f, and only this session's items" \
 check "wrap-up: deletes only branches this session created" \
   bash -c 'grep -q "only branches this session created" "$1" && tr "\n" " " < "$1" | tr -s " " | grep -q "each merged branch it created"' \
   _ "$here/wrap-up/SKILL.md"
+check "wrap-up: compares exact live upstream refs and never substitutes the cache" \
+  says "$here/wrap-up/SKILL.md" 'Use only output rows whose tab-separated ref field exactly matches the requested full ref. If the lookup fails or a ref is missing from the result, report that branch'\''s sync as unknown and say why. Never fall back to a remote-tracking ref.'
+check "wrap-up: keeps branches without verified ancestry" \
+  says "$here/wrap-up/SKILL.md" 'A missing object, failed lookup or inconclusive result means keep it and report why.'
+check "wrap-up: keeping detached worktree commits and avoiding a deletion race" \
+  says "$here/wrap-up/SKILL.md" 'Keep a detached worktree unless its HEAD is reachable from a branch or tag that will be kept, or from the verified live main tip.'
+check "wrap-up: requires exclusive access for the local branch check and deletion" \
+  says "$here/wrap-up/SKILL.md" 'you have exclusive access to the repository for the check and deletion. Otherwise keep the branch.'
+check "wrap-up: cleanup ancestry ignores local replace refs" \
+  says "$here/wrap-up/SKILL.md" 'git --no-replace-objects merge-base --is-ancestor "$candidate_oid" "$kept_oid"'
 check "handover: the five parts in order" \
   bash -c 'printf "%s\n" State Decisions Next Leftovers "Pending from the user" > "$2/parts"
     grep -oE "^[1-5]\. \*\*[^.]+\.\*\*" "$1" | sed -E "s/^[1-5]\. \*\*(.*)\.\*\*$/\1/" | cmp -s - "$2/parts"' \
