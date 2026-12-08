@@ -35,8 +35,13 @@ data migration, auth or access rules, money, deleting user data).
 
 The other family, model and effort from the `delegate` skill's table for
 this diff: Claude's work (yours included) goes to Codex, Codex's to Claude.
-With no usable Codex, a different Claude model reviews (`opus` for Sonnet's
-work, `sonnet` for yours or Opus's); say the review was same-family.
+If Codex cannot review Claude's work, use a different Claude model (`opus`
+for Sonnet's work, `sonnet` for yours or Opus's); say it was same-family. Never
+use a reviewer that saw the implementation conversation.
+
+If no independent reviewer is available, run the checks and inspect the
+diff yourself. Report independent review as pending, not passed; leave
+any PR in draft. Do not log a review that did not run.
 
 ## The brief
 

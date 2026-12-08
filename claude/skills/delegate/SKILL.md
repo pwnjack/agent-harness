@@ -1,6 +1,6 @@
 ---
 name: delegate
-description: Hand implementation, review or exploration to another model (Claude or Codex) in a visible Herdr pane. Use for "have codex/sonnet do X", "send this to a worker", /delegate, and whenever the build or review skill hands work off.
+description: Hand implementation, review or exploration to another model (Claude or Codex), in a visible pane inside Herdr. Use for "have codex/sonnet do X", "send this to a worker", /delegate, and whenever the build or review skill hands work off.
 ---
 
 # Delegate
@@ -73,6 +73,12 @@ the verdict line.
 For a fix round on the same worker, launch it with `DELEGATE_KEEP=1`, write
 the findings to a file and run `pane.sh --resume <pane> <file>`. After two
 rounds, start a fresh worker one step up.
+
+Outside Herdr, use a worker interface the current session already provides
+and permits (in Claude, the Agent tool for Claude workers). Pass the same
+brief and keep the leaf rule. Do not start a pane or install a worker tool.
+If no suitable worker is available, implement and verify directly; for an
+independent review, follow the unavailable case in the `review` skill.
 
 ## After any worker
 

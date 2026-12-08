@@ -116,6 +116,12 @@ check "wrap-up: a session that made nothing skips inventory, cleanup and confirm
 check "delegate: an explore brief is the first line and the question" \
   says "$here/delegate/SKILL.md" 'A read-only `explore` brief needs only the first line, the question and where to look.'
 
+# Cloud and terminal sessions without a pane must not claim a blind review.
+check "delegate: outside Herdr uses only an already permitted worker" \
+  says "$here/delegate/SKILL.md" 'Outside Herdr, use a worker interface the current session already provides and permits'
+check "review: no independent worker leaves the review pending and PR draft" \
+  says "$here/review/SKILL.md" 'Report independent review as pending, not passed; leave any PR in draft.'
+
 # --- only the orchestrator in the main checkout runs the memory-writing skills
 for skill in learn wrap-up handover; do
   check "$skill: runs only as the orchestrator in the main checkout" \
