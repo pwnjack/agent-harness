@@ -87,6 +87,9 @@ check "design: its description claims only an open, costly approach" \
     && ! sed -n 3p "$1" | grep -qF "build X"' _ "$here/design/SKILL.md"
 check "verification: a step is run as the user will, or marked untested" \
   says "$g" 'Run steps as the user will or mark them untested.'
+# Codex reads this file too and has no commit-pipe hook, so the text is its gate.
+check "verification: a commit waits on each check's own exit status" \
+  says "$g" "A commit waits on each check's own exit status"
 check "design: sends a decided change on" \
   says "$here/design/SKILL.md" 'A change that is already decided needs no spec'
 check "design: an early yes skips the questions, not the attack list" \

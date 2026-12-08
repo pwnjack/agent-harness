@@ -370,6 +370,8 @@ if [ -z "$missing" ] && grep -q "write your report to $tmp/handoff/impl-t-claude
 then echo "ok   pane prompt: names the report path and every key"; else echo "FAIL pane prompt: missing$missing"; fail=1; fi
 if grep -q "summary (a string), and files_changed, commands_run, tests_run, blockers, concerns (each an array of strings)" "$tmp/state-claude/msg"
 then echo "ok   pane prompt: says the list keys are arrays of strings"; else echo "FAIL pane prompt: list key types not stated"; fail=1; fi
+if grep -q "You have about 45 minutes before the launcher stops waiting" "$tmp/state-claude/msg"
+then echo "ok   pane prompt: shows the worker its time limit"; else echo "FAIL pane prompt: time limit not shown"; fail=1; fi
 # The pane is named <role>-<model>-<task>: the alias, or "codex" when
 # config.toml's model runs (inherit, or an alias that degraded onto it).
 verdict inherit     0 REPORT   yes codex inherit medium review t-inherit "$b"
@@ -625,6 +627,8 @@ if grep -qF 'Fix the finding: tests/x.sh:3 asserts nothing.' "$tmp/state-resume/
    && grep -q "write your report to $tmp/handoff/resume-p1-[A-Za-z0-9]*.json as JSON with exactly these keys" "$tmp/state-resume/msg"
 then echo "ok   pane resume: message plus a fresh report path"; else echo "FAIL pane resume: prompt was '$(cat "$tmp/state-resume/msg" 2>/dev/null)'"; fail=1; fi
 verdict hooksresume 0 REPORT no --resume p1 "$tmp/fix.md" 1   # hook-review Escape and resend on resume
+if grep -q "You have about 1 minutes before the launcher stops waiting" "$tmp/state-hooksresume/msg"
+then echo "ok   resume prompt: shows the time left on that wait"; else echo "FAIL resume prompt: wrong time left"; fail=1; fi
 if [ "$(cat "$tmp/state-hooksresume/keys" 2>/dev/null)" = esc ] && [ "$(cat "$tmp/state-hooksresume/prompts")" = 2 ]
 then echo "ok   pane resume hooks: one escape, one resend"; else echo "FAIL pane resume hooks: not recovered"; fail=1; fi
 # Two resumes of one pane in the same second get different report paths.

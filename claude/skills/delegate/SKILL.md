@@ -6,7 +6,7 @@ description: Hand implementation, review or exploration to another model (Claude
 # Delegate
 
 Do trivial, ambiguous and architectural work yourself. Hand off what a brief
-can fully describe.
+can fully describe: a worker starts without this conversation.
 
 ## Who
 
@@ -21,10 +21,9 @@ not a rule; a model or effort the user names wins.
 
 - Codex when the brief is self-contained; Claude when the work needs judgement
   about this repository's conventions.
-- A worker that falls short: first make sure it can check its own work (a
-  test, a build, a script). Then one step up: the next effort level, or from
-  `high` the next model at `medium`. With no model above, `sol` goes to
-  `xhigh` and Opus stops. If that falls short too, stop and tell the user.
+- A worker that falls short: first make sure it can check its own work.
+  Then one step up: the next effort level, or from `high` the next model at
+  `medium`. With no model above, `sol` goes to `xhigh` and Opus stops. If that falls short too, stop and tell the user.
 - Only the names in the table run freely. Any other (`fable`, `astra`,
   anything new) runs only when the user asks for it by name, or says yes to
   the `fable` proposal the global instructions allow when stuck; `pane.sh`
@@ -32,12 +31,11 @@ not a rule; a model or effort the user names wins.
 
 ## The brief
 
-Workers share none of this conversation. Write the brief to
-`/tmp/delegate/<role>-<task>.brief.md`:
+Write the brief to `/tmp/delegate/<role>-<task>.brief.md`:
 
 ```
 [LEAF WORKER — DO NOT DELEGATE]
-## Goal          what must be true when done
+## Goal          what must be true when done, why, and whether speed or depth matters more
 ## Context       repo path, the spec or plan file and the task number, relevant files, constraints
 ## Out of scope  what not to touch
 ## Acceptance criteria
@@ -69,7 +67,7 @@ the model and effort from the verdict line.
 
 For a fix round on the same worker, launch it with `DELEGATE_KEEP=1`, write
 the findings to a file and run `pane.sh --resume <pane> <file>`. After two
-rounds, start a fresh worker one step up.
+rounds, start a fresh worker one step up, with the failure in its brief.
 
 Outside Herdr, use a worker interface the current session already provides
 and permits (in Claude, the Agent tool for Claude workers). Start the worker

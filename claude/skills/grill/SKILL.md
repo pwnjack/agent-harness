@@ -18,7 +18,7 @@ is whatever the user names: an idea, a spec, a plan, a diff, a habit.
 - **Disagree out loud** once, with the evidence, then go with the user's
   call and record it.
 
-Attack, in this order:
+Cover, most consequential first:
 
 1. Does it need to exist? What happens if nothing is built?
 2. What already does this, here or in the platform?
