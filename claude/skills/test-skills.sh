@@ -103,6 +103,12 @@ check "review: does not hand over to wrap-up inside a session" \
   says "$here/review/SKILL.md" 'or the next change. At the session'
 check "review: the brief carries the scope lines when there is no file" \
   says "$here/review/SKILL.md" 'with no file, the three scope lines from the `build` skill, written out'
+check "review: a PR uses its actual base and head" \
+  says "$here/review/SKILL.md" "use the PR's actual base and head commits from its metadata, not the default branch"
+check "review: only a whole-stack request uses the integration base for the stack" \
+  says "$here/review/SKILL.md" 'compare its tip to the integration branch only when the request covers the whole stack'
+check "review: the brief pins the branch or PR diff" \
+  says "$here/review/SKILL.md" 'pin both commit IDs in the brief and use `git diff <base-sha>...<head-sha> --`'
 check "global: the skipped-and-risk footer ends reports of work or findings" \
   says "$g" 'End a report of work or findings with one or two lines'
 check "wrap-up: a session that made nothing skips inventory, cleanup and confirmation" \

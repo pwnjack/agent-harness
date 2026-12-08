@@ -26,8 +26,9 @@
   plan alone there for a decided change, and `review` hands that one path to
   the reviewer.
 - **One review per change.** `build` checks each task itself and commits it;
-  `review` runs once on the whole branch, and earlier only on a task the plan
-  marks risky.
+  `review` runs once on the requested diff, and earlier only on a task the
+  plan marks risky. For a stacked PR it uses that PR's base, not the default
+  branch; the whole stack is a separate review scope.
 - **Wrap-up is cleanup, not a report.** It verifies the final state,
   inventories what the session created (panes, briefs and reports, scratchpad
   and mockup files, servers and stacks, worktrees, branches), removes only
