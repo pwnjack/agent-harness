@@ -181,6 +181,8 @@ check "wrap-up: keeping detached worktree commits and avoiding a deletion race" 
   says "$here/wrap-up/SKILL.md" 'Keep a detached worktree unless its HEAD is reachable from a branch or tag that will be kept, or from the verified live main tip.'
 check "wrap-up: requires exclusive access for the local branch check and deletion" \
   says "$here/wrap-up/SKILL.md" 'you have exclusive access to the repository for the check and deletion. Otherwise keep the branch.'
+check "wrap-up: cleanup ancestry ignores local replace refs" \
+  says "$here/wrap-up/SKILL.md" 'git --no-replace-objects merge-base --is-ancestor "$candidate_oid" "$kept_oid"'
 check "handover: the five parts in order" \
   bash -c 'printf "%s\n" State Decisions Next Leftovers "Pending from the user" > "$2/parts"
     grep -oE "^[1-5]\. \*\*[^.]+\.\*\*" "$1" | sed -E "s/^[1-5]\. \*\*(.*)\.\*\*$/\1/" | cmp -s - "$2/parts"' \

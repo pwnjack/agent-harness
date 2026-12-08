@@ -108,6 +108,8 @@ history are available locally, use `git rev-list --left-right --count
 unavailable or incomplete, do not claim a direction or count.
 
 For branch cleanup, compare each tip you would remove against the live
-upstream tip of main: only a successful `git merge-base --is-ancestor
-"$candidate_oid" "$main_remote_oid"` proves it is merged. A missing object,
-failed lookup or inconclusive result means keep it and report why.
+upstream tip of main. Use raw ancestry for all cleanup decisions: run
+`git --no-replace-objects merge-base --is-ancestor "$candidate_oid" "$kept_oid"`,
+with the verified live main tip as `kept_oid` for a branch. If local grafts
+alter history or you cannot prove ancestry, keep the item and say why. A
+missing object, failed lookup or inconclusive result means keep it and report why.
