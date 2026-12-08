@@ -64,8 +64,13 @@ Apply the `build` skill's plan correction and approval rule before fixing it.
 1. Check every finding against the code yourself and drop what does not hold.
 2. Fix every `must` that holds, and every gap against the spec or plan. A fix
    follows the lazy rules: root cause, smallest change, its test.
-3. Re-run the verification commands. A fix that changed the design goes back
-   to the same reviewer once; anything smaller does not.
+3. For each required check, reuse the latest applicable result only if it
+   passed: you must have run the same command yourself on the same resulting
+   tree, with unchanged test inputs and environment, and no fresh run
+   required. Otherwise, run the check again. Investigate unresolved failures
+   and rerun the affected checks; never hide a failure behind an older pass.
+   Worker claims do not count; required CI still runs. A fix that changed
+   the design goes back to the same reviewer once; anything smaller does not.
 4. Tell the user once: what was found, what held, what you fixed, and the
    remaining `should` and `nice` findings with the rubric's numbers, so they
    can pick ("fix 2 and 5").
