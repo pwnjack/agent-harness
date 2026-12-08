@@ -44,7 +44,9 @@ the plan with the user, then go on. Never improvise past it.
 
 ## 3. The whole change
 
-1. Run the project's full checks.
+1. Run the project's full checks yourself. In your working notes, keep the
+   commands, results, tested tree and relevant inputs and environment for
+   the final verification in review.
 2. Walk the spec's Acceptance lines: each one is shown true by a command or
    by looking at the running thing, not by the diff.
 3. Run the `review` skill on the branch against the spec and plan, or your

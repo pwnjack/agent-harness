@@ -55,8 +55,11 @@ Run it as role `review` through the `delegate` skill.
 1. Check every finding against the code yourself and drop what does not hold.
 2. Fix every `must` that holds, and every gap against the spec or plan. A fix
    follows the lazy rules: root cause, smallest change, its test.
-3. Re-run the verification commands. A fix that changed the design goes back
-   to the same reviewer once; anything smaller does not.
+3. Reuse a pass only if you ran the same verification command yourself on
+   the same resulting tree, with unchanged test inputs and environment, and
+   no fresh run is required. Otherwise, run the check again. Worker claims
+   do not count; required CI still runs. A fix that changed the design goes
+   back to the same reviewer once; anything smaller does not.
 4. Tell the user once: what was found, what held, what you fixed, and the
    remaining `should` and `nice` findings with the rubric's numbers, so they
    can pick ("fix 2 and 5").
