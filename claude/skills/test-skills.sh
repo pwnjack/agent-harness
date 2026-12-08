@@ -109,10 +109,14 @@ check "review: only a whole-stack request uses the integration base for the stac
   says "$here/review/SKILL.md" 'compare its tip to the integration branch only when the request covers the whole stack'
 check "review: the brief pins the branch or PR diff" \
   says "$here/review/SKILL.md" 'pin both commit IDs in the brief and use `git diff <base-sha>...<head-sha> --`'
+check "build: only the exact full suite from the final task may replace a fresh run" \
+  says "$here/build/SKILL.md" "Run the project's full checks yourself unless the final task already ran that exact full suite and the result meets the \`review\` skill's verification rule"
 check "build: keeps its own full-check evidence for review" \
-  says "$here/build/SKILL.md" "Run the project's full checks yourself. In your working notes, keep the commands, results, tested tree and relevant inputs and environment"
-check "review: reuses only applicable passes, never worker claims or in place of required CI" \
-  says "$here/review/SKILL.md" 'Reuse a pass only if you ran the same verification command yourself on the same resulting tree, with unchanged test inputs and environment, and no fresh run is required. Otherwise, run the check again. Worker claims do not count; required CI still runs.'
+  says "$here/build/SKILL.md" 'Keep the commands, results, tested tree and relevant inputs and environment in your working notes.'
+check "review: reuses only the latest passing result from the same command, tree and inputs" \
+  says "$here/review/SKILL.md" 'For each required check, reuse the latest applicable result only if it passed: you must have run the same command yourself on the same resulting tree, with unchanged test inputs and environment, and no fresh run required. Otherwise, run the check again.'
+check "review: handles unresolved failures and never skips required CI" \
+  says "$here/review/SKILL.md" 'Investigate unresolved failures and rerun the affected checks; never hide a failure behind an older pass. Worker claims do not count; required CI still runs.'
 check "global: the skipped-and-risk footer ends reports of work or findings" \
   says "$g" 'End a report of work or findings with one or two lines'
 check "wrap-up: a session that made nothing skips inventory, cleanup and confirmation" \
