@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exercise the installed entry points with neither jq nor Cargo on PATH.
+# Exercise the installed entry points with no jq, Cargo or Python on PATH.
 set -euo pipefail
 
 src=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -18,7 +18,7 @@ for name in awk bash basename cat chmod cksum cmp cp cut date dirname env find g
   ln -s "$(command -v "$name")" "$stub/$name"
 done
 test_path() { PATH="$stub" "$@"; }
-test_path bash -c '! command -v jq && ! command -v cargo && ! command -v python3'
+test_path bash -c '! command -v jq && ! command -v cargo && ! command -v rustc && ! command -v python && ! command -v python3'
 
 unset HARNESS_TOOL HERDR_CONFIG_PATH HERDR_PANE_ID HERDR_SOCKET_PATH HARNESS_ROLE HARNESS_SIDEBAR_SYNC HARNESS_LEAF
 export HOME="$tmp/home" CLAUDE_CONFIG_DIR="$tmp/claude custom" CODEX_HOME="$tmp/codex custom"
@@ -62,7 +62,32 @@ test ! -e "$HOME/.claude/harness"
 if git -C "$repo" config --local --get core.hooksPath; then exit 1; fi
 
 # Put the executable in the documented checkout location, not on PATH.
-install -m 755 "$helper" "$repo/bin/harness-tool"
+if [ -n "${HARNESS_RELEASE_DIR:-}" ]; then
+  mkdir "$repo/tooling"
+  cp "$src/tooling/"{Cargo.toml,release.sh} "$repo/tooling/"
+  for name in install sha256sum shasum; do
+    command -v "$name" >/dev/null || continue
+    ln -s "$(command -v "$name")" "$stub/$name"
+  done
+  install_release() { test_path bash "$repo/tooling/release.sh" install "$1"; }
+  install_release "$HARNESS_RELEASE_DIR"
+  cmp "$helper" "$repo/bin/harness-tool"
+
+  # A tampered download must not replace the executable already in use.
+  mkdir "$tmp/corrupt"
+  cp "$HARNESS_RELEASE_DIR"/harness-tool-v* "$tmp/corrupt/"
+  for binary in "$tmp/corrupt"/harness-tool-v*; do
+    [[ $binary = *.sha256 ]] || printf 'tampered\n' >> "$binary"
+  done
+  if install_release "$tmp/corrupt" >"$tmp/refusal" 2>&1; then
+    echo 'installer accepted a corrupt release binary' >&2
+    exit 1
+  fi
+  grep -F 'checksum mismatch' "$tmp/refusal"
+  cmp "$helper" "$repo/bin/harness-tool"
+else
+  install -m 755 "$helper" "$repo/bin/harness-tool"
+fi
 test_path bash "$repo/setup.sh"
 test -L "$HOME/.claude/harness"
 claude="$CLAUDE_CONFIG_DIR/settings.json"
@@ -92,6 +117,12 @@ cat > "$codex" <<'JSON'
 JSON
 chmod 640 "$claude" "$codex"
 cp -p "$claude" "$tmp/mode-ref"
+if [ -n "${HARNESS_RELEASE_DIR:-}" ]; then
+  # Simulate the old executable left in a checkout when switching tags.
+  printf '#!/bin/sh\nexit 1\n' > "$repo/bin/harness-tool"
+  install_release "$HARNESS_RELEASE_DIR"
+  cmp "$helper" "$repo/bin/harness-tool"
+fi
 test_path bash "$repo/setup.sh"
 test "$(ls -ld "$claude" | cut -d ' ' -f 1)" = "$(ls -ld "$tmp/mode-ref" | cut -d ' ' -f 1)"
 test "$(ls -ld "$codex" | cut -d ' ' -f 1)" = "$(ls -ld "$tmp/mode-ref" | cut -d ' ' -f 1)"
