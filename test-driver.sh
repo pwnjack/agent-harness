@@ -27,6 +27,21 @@ TEST_DRIVER_ENV="$tmp/seen" HERDR_CONFIG_PATH="$tmp/sentinel.toml" HERDR_PANE_ID
 if [ -f "$tmp/seen" ] && [ ! -s "$tmp/seen" ]; then ok 'suites see no inherited Herdr variables'
 else no 'suites see no inherited Herdr variables'; cat -- "$tmp/seen" "$tmp/output" 2>/dev/null; fi
 
+# Parallel suites: each owns its HOME, results keep suite order, a failure shows.
+mkdir -p -- "$tmp/par"
+cp -- "$repo/test.sh" "$tmp/par/test.sh"
+for name in a b; do
+  printf '#!/usr/bin/env bash\necho %s > "$HOME/who"; sleep 1; [ "$(cat "$HOME/who")" = %s ]\n' "$name" "$name" \
+    > "$tmp/par/test-$name.sh"
+done
+printf '#!/usr/bin/env bash\necho broken-output; exit 1\n' > "$tmp/par/test-c.sh"
+git -C "$tmp/par" init -q && git -C "$tmp/par" add . || exit 1
+bash "$tmp/par/test.sh" > "$tmp/output" 2>&1; status=$?
+printf 'ok   test-a.sh\nok   test-b.sh\nFAIL test-c.sh\nbroken-output\n' > "$tmp/expected"
+if [ "$status" = 1 ] && cmp -s -- "$tmp/expected" "$tmp/output"; then
+  ok 'parallel suites keep separate homes, suite order and failing output'
+else no 'parallel suites: shared home, wrong order or lost output'; cat -- "$tmp/output"; fi
+
 # A git stub gives the driver a successful, empty tracked-file listing.
 mkdir -p -- "$tmp/bin"
 real_git=$(command -v git)
