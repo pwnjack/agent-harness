@@ -52,6 +52,15 @@ grep -F 'require jq or a matching bin/harness-tool' "$tmp/refusal"
 test ! -e "$HOME/.claude/harness"
 if git -C "$repo" config --local --get core.hooksPath; then exit 1; fi
 
+# An override limited to setup cannot keep installed hooks working later.
+if HARNESS_TOOL="$helper" test_path bash "$repo/setup.sh" >"$tmp/refusal" 2>&1; then
+  echo 'setup unexpectedly accepted a transient JSON backend' >&2
+  exit 1
+fi
+grep -F 'require jq or a matching bin/harness-tool' "$tmp/refusal"
+test ! -e "$HOME/.claude/harness"
+if git -C "$repo" config --local --get core.hooksPath; then exit 1; fi
+
 # Put the executable in the documented checkout location, not on PATH.
 install -m 755 "$helper" "$repo/bin/harness-tool"
 test_path bash "$repo/setup.sh"

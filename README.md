@@ -65,8 +65,9 @@ place the extracted binary at `bin/harness-tool` in the checkout (create
 `bin/` if needed and run `chmod +x bin/harness-tool`).
 The executable needs neither Cargo nor Python. A local build, if you already
 use Rust, is `cargo build --release --locked --manifest-path tooling/Cargo.toml`;
-install `tooling/target/release/harness-tool` in the same place. A test or
-maintainer can point `HARNESS_TOOL` at another absolute executable path.
+install `tooling/target/release/harness-tool` in the same place. Tests or individual invocations can use an absolute `HARNESS_TOOL` override,
+but setup without `jq` requires the binary in the checkout so future agent
+sessions do not depend on the setup environment.
 
 ## Finding your way
 
