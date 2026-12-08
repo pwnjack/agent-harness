@@ -73,6 +73,20 @@ if git -C "$src" push -q "$tmp/remote.git" :old > "$tmp/output" 2>&1; then
   ok 'pre-push lets a branch deletion through without a tree to test'
 else no 'pre-push blocked a branch deletion'; cat -- "$tmp/output"; fi
 
+# A failed clone must stop the hook, never fall back to the real checkout,
+# where a dirty passing file would hide the committed failure.
+printf 'good\n' > "$src/sample"
+mkdir -p -- "$tmp/noclone"
+printf '#!/usr/bin/env bash\n[ "$1" = clone ] && exit 1\nexec "$TEST_DRIVER_GIT" "$@"\n' > "$tmp/noclone/git"
+chmod +x "$tmp/noclone/git"
+bad=$(git -C "$src" rev-parse HEAD)
+if printf 'refs/heads/main %s refs/heads/main %s\n' "$bad" "$good" \
+   | (cd "$src" && TEST_DRIVER_GIT="$real_git" PATH="$tmp/noclone:$PATH" bash "$repo/githooks/pre-push") > "$tmp/output" 2>&1; then
+  no 'pre-push passed after a failed clone'
+elif [ "$(git -C "$src" symbolic-ref -q HEAD)" = refs/heads/main ]; then
+  ok 'pre-push stops on a failed clone and leaves the checkout alone'
+else no 'pre-push moved the real checkout after a failed clone'; fi
+
 # Exercise the real hook with a failing git read: no test may run.
 if printf 'refs/heads/main %s refs/heads/main %s\n' "$good" "$good" \
    | (cd "$src" && TEST_DRIVER_REPO="$src" TEST_DRIVER_GIT="$real_git" PATH="$tmp/bin:$PATH" \

@@ -18,9 +18,10 @@ A session that changed nothing and started nothing (no edit, commit, pane,
 server, worktree or branch) skips steps 2 to 4. A resumed or compacted
 session cannot know that, and skips none.
 
-1. **Verify the final state.** `git fetch` first, so every comparison below
-   is against the live remote. `git status --short` shows what is
-   uncommitted; `git log --oneline @{upstream}..` shows what is unpushed.
+1. **Verify the final state.** `git fetch --prune` first, so every
+   comparison below is against the live remote. `git status --short
+   --branch` shows what is uncommitted and where the branch stands against
+   its upstream (ahead, behind or gone).
    Re-run the project's checks only if the tree changed since they last
    passed in this session. Unmerged or unpushed work is never deleted: it
    goes under pending in the report.

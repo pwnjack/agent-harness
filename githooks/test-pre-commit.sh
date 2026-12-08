@@ -46,6 +46,17 @@ else
   no 'deletion or symlink rejected'; cat -- "$tmp/output"
 fi
 
+mkdir -p githooks || exit 1
+printf '#!/usr/bin/env bash\nif\n' > githooks/pre-push
+git add -- githooks/pre-push || exit 1
+if ! git commit -qm 'broken push hook' > "$tmp/output" 2>&1 &&
+   grep -q 'invalid shell syntax in staged file' "$tmp/output"; then
+  ok 'commit rejects a broken staged pre-push hook'
+else
+  no 'broken pre-push hook not rejected'; cat -- "$tmp/output"
+fi
+git rm -qf --cached -- githooks/pre-push || exit 1
+
 printf 'trailing space \n' > note.md
 git add -- note.md || exit 1
 if ! git commit -qm 'bad whitespace' > "$tmp/output" 2>&1 &&

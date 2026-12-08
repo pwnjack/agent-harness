@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the full suite on each commit being pushed, in a private clone, so
+# Run the full suite on the tip of each pushed ref, in a private clone, so
 # uncommitted work neither hides nor causes a failure.
 set -euo pipefail
 
@@ -18,13 +18,15 @@ while read -r _ sha _ _; do
   case $sha in *[!0]*) ;; *) continue ;; esac   # all zeros: a deletion
   case $tested in *" $sha "*) continue ;; esac
   tested="$tested$sha "
+  # `if !` turns errexit off in here: chain every step, or a failed clone
+  # would leave the checkout and the tests running in the real repository.
   if ! (
     while IFS= read -r name; do unset "$name"; done < "$scratch/local-env-vars"
-    rm -rf -- "$scratch/clone"
-    git clone -q --shared --no-checkout -- "$repo" "$scratch/clone"
-    cd "$scratch/clone"
-    git -c advice.detachedHead=false checkout -q "$sha"
-    bash -- ./test.sh
+    rm -rf -- "$scratch/clone" &&
+      git clone -q --shared --no-checkout -- "$repo" "$scratch/clone" &&
+      cd "$scratch/clone" &&
+      git -c advice.detachedHead=false checkout -q "$sha" &&
+      bash -- ./test.sh
   ) < /dev/null; then
     echo "pre-push: the full suite failed on $sha; nothing was pushed" >&2
     exit 1

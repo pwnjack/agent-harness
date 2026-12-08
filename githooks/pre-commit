@@ -12,7 +12,7 @@ git diff --cached --raw -z --no-renames --no-abbrev --diff-filter=ACMT > "$scrat
 while IFS= read -r -d '' entry && IFS= read -r -d '' path; do
   read -r old_mode mode old_oid oid status <<< "$entry"
   case "$mode:$path" in
-    100644:*.sh|100755:*.sh|100644:githooks/pre-commit|100755:githooks/pre-commit) ;;
+    100644:*.sh|100755:*.sh|100644:githooks/pre-commit|100755:githooks/pre-commit|100644:githooks/pre-push|100755:githooks/pre-push) ;;
     *) continue ;;
   esac
   git cat-file blob "$oid" > "$scratch/script"

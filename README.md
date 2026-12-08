@@ -72,5 +72,5 @@ they work on this repository itself.
 
 The suites run in a temporary home directory and never touch real
 configuration. The pre-commit hook checks staged whitespace and shell syntax;
-the pre-push hook runs the full suite on each pushed commit, and GitHub
-Actions runs it on pull requests and pushes to `main`.
+the pre-push hook runs the full suite on the tip of each pushed branch,
+and GitHub Actions runs it on pull requests and pushes to `main`.

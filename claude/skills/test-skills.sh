@@ -106,7 +106,7 @@ check "review: report-only reviews log nothing" \
 check "review: no independent reviewer reports pending, logs nothing, leaves the PR" \
   says "$here/review/SKILL.md" 'report independent review as pending, not passed: log nothing, leave PR status alone'
 check "wrap-up: fetches before comparing with the remote" \
-  says "$here/wrap-up/SKILL.md" '`git fetch` first, so every comparison below is against the live remote.'
+  says "$here/wrap-up/SKILL.md" '`git fetch --prune` first, so every comparison below is against the live remote. `git status --short --branch` shows'
 check "build: a three-line scope is the plan and the acceptance" \
   says "$here/build/SKILL.md" 'the request is the plan when its scope fits in three lines: say them (what changes, where, how it is checked) and start. They stand in for the plan and for the spec'
 check "build: an unknown cause is found first" \
