@@ -5,10 +5,13 @@
 # The session's time locale, kept for naming reset days before LC_ALL=C below.
 time_locale=${LC_ALL:-${LC_TIME:-${LANG:-C}}}
 export LC_ALL=C   # Use the C locale for numeric formatting.
+harness_json_repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+. "$harness_json_repo/lib/json.sh"
+
 input=$(cat)
 IFS=$'\x1f' read -r model effort cwd used total win cache_seen cache_warm cache_at cache_cold_tok \
   fiveh fiveh_at week week_at < <(
-  jq -r '[
+  harness_json -r '[
     (.model.display_name // "" | sub(" *\\(.*\\)$"; "")),
     (.effort.level // ""),
     (.workspace.current_dir // .cwd // ""),

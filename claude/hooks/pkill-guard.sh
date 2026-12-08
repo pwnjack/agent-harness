@@ -44,5 +44,5 @@ while IFS= read -r segment; do
 done <<< "${text//[;|&()\`]/$'\n'}"
 [ "$unsafe" = 1 ] || exit 0
 
-jq -n --arg reason "pkill -f / pgrep -f match the shell running this command, whose command line holds the pattern: pkill kills it (exit 144) and the rest never runs. Find the PID first (ss -ltnp, pgrep -x <name>) and kill it in its own call, or bracket a character: pkill -f '[n]ext dev'." \
+harness_json -n --arg reason "pkill -f / pgrep -f match the shell running this command, whose command line holds the pattern: pkill kills it (exit 144) and the rest never runs. Find the PID first (ss -ltnp, pgrep -x <name>) and kill it in its own call, or bracket a character: pkill -f '[n]ext dev'." \
   '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'

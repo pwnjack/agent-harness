@@ -13,13 +13,21 @@
 # when neither Claude Code nor its config directory is present.
 set -euo pipefail
 
+harness_json_repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+. "$harness_json_repo/lib/json.sh"
+
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/settings.json"
 target="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
 
 command -v claude >/dev/null || [ -d "$(dirname "$target")" ] || { echo "claude: not installed, skipping"; exit 0; }
-command -v jq >/dev/null || { echo "claude: jq is required to merge settings" >&2; exit 1; }
+harness_json_available || { echo "claude: jq or harness-tool is required to merge settings" >&2; exit 1; }
 mkdir -p "$(dirname "$target")"
-[ -s "$target" ] || echo '{}' > "$target"
+if [ -s "$target" ]; then
+  harness_json -es 'length == 1 and (.[0] | type == "object")' "$target" >/dev/null 2>&1 ||
+    { echo "claude: settings.json is not valid JSON; left unchanged" >&2; exit 1; }
+else
+  printf '{}\n' > "$target"
+fi
 
 tmp="$(mktemp "$target.XXXXXX")"
 trap 'rm -f "$tmp"' EXIT
@@ -30,9 +38,9 @@ dir="$(dirname "$target")/hooks"
 present=$(for f in "$dir"/*.sh; do
   [ -e "$f" ] || [ -L "$f" ] || continue
   printf '%s\n' "${f##*/}"
-done | jq -R . | jq -s .)
+done | harness_json -R . | harness_json -s .)
 
-jq -s --argjson present "${present:-[]}" '
+harness_json -s --argjson present "${present:-[]}" '
   def script: (.command // "") | (capture("(?<s>[^/\\s\"\\x{27}]+\\.sh)").s // .);
   .[0] as $live | .[1] as $mine
   | ($live * ($mine | del(.hooks))) | del(.advisorModel)

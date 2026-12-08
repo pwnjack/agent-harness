@@ -3,6 +3,9 @@
 [ -n "${BASH_VERSION:-}" ] || exec bash "$0" "$@"
 set -euo pipefail
 
+harness_json_repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$harness_json_repo/lib/json.sh"
+
 # A worker must leave the user's advisor choice alone. Interactive startup
 # clears that choice for the new session, without blocking on broken settings.
 (
@@ -14,7 +17,7 @@ set -euo pipefail
   trap 'rm -f -- "$tmp"' EXIT
   # Copy the mode before filtering; replace the file only after a full write.
   cp -p -- "$target" "$tmp" || exit 0
-  if jq -e -s '
+  if harness_json -e -s '
     if length == 1 and (.[0] | type == "object" and has("advisorModel"))
     then .[0] | del(.advisorModel)
     else empty end

@@ -50,6 +50,7 @@ absolute_path() {
 
 if $brain; then
   [ "$(uname -s)" = Linux ] || refuse '--brain requires Linux'
+  have jq || refuse '--brain requires jq'
   have gh || refuse '--brain requires gh to verify the private repository'
   visibility=$(gh repo view pwnjack/agent-brain --json visibility -q .visibility) \
     || refuse 'could not verify the brain repository visibility'
@@ -95,7 +96,11 @@ link() {
   $dry || echo "  linked $dst"
 }
 
-have jq || refuse 'jq is required'
+harness_json_repo=$repo
+. "$repo/lib/json.sh"
+if ! $brain && { have claude || have codex; }; then
+  harness_json_available || refuse 'Claude and Codex require jq or a matching bin/harness-tool'
+fi
 if [ -e "$repo/.git" ]; then
   run git -C "$repo" config --local core.hooksPath githooks
 fi

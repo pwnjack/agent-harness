@@ -37,6 +37,8 @@ jobs:
         run: |
           bash githooks/test-pre-commit.sh
           bash ./test-driver.sh
+      - name: Check setup and hooks without jq
+        run: bash ./test-no-jq.sh
       - name: Run the full suite
         if: matrix.full
         run: |

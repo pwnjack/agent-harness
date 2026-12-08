@@ -35,9 +35,12 @@ tool writes for itself stay out.
 
 ## Trying it
 
-It needs Bash, Git and `jq`. There is no Python requirement. Claude Code, Codex and Herdr (the terminal workspace
-whose panes the workers run in) are each optional: setup skips whatever is
-missing.
+It needs Bash and Git. If you use Claude Code or Codex, install either
+`jq` or the matching [native helper](#native-helper). With the helper, base
+setup, Claude's default hooks and status line, and the Codex/Herdr sidebar
+work without `jq`. The optional `--brain` integration and some skills still
+require `jq`. There is no Python requirement. Setup skips Claude Code, Codex
+and Herdr when they are not installed.
 
 ```sh
 ./setup.sh --dry-run   # show what would be linked and merged
@@ -52,8 +55,10 @@ already in the way is moved aside, never deleted. To undo it all, follow
 ## Native helper
 
 Codex delegation with an inherited model and the optional full staged check
-use one executable, `bin/harness-tool`. Setup and ordinary commits do not
-need it. Download the `harness-tool-<system>-<arch>` archive from the
+use one executable, `bin/harness-tool`. The same executable can replace
+`jq` during base setup and at runtime for the default integrations. If
+`jq` is installed, those paths continue to use it. Ordinary commits do not
+need either JSON backend. Download the `harness-tool-<system>-<arch>` archive from the
 [GitHub Actions run](https://github.com/pwnjack/agent-harness/actions/workflows/test.yml)
 that matches your checkout. Unpack the download and its `harness-tool.tar.gz`;
 place the extracted binary at `bin/harness-tool` in the checkout (create

@@ -8,7 +8,9 @@ set -euo pipefail
 cwd=${1:-} model=${2:-} effort=${3:-} family=${4:-}
 [ -n "${HERDR_PANE_ID:-}" ] || exit 0
 command -v herdr >/dev/null 2>&1 || exit 0
-command -v jq >/dev/null 2>&1 || exit 0
+harness_json_repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+. "$harness_json_repo/lib/json.sh"
+
 
 # A linked worktree names its main repository, a bare one drops `.git`,
 # a submodule (common dir under .git/modules) names its own checkout.
@@ -57,10 +59,9 @@ if [ -f "$cache" ] && [ "$(cat -- "$cache" 2>/dev/null)" = "$new" ] \
    && [ -z "$(find "$cache" -mmin +1 2>/dev/null)" ]; then
   exit 0
 fi
-mkdir -p -- "${cache%/*}" 2>/dev/null && printf '%s\n' "$new" 2>/dev/null > "$cache" || true
-
 # Taken before detaching, so a delayed older report is ignored by Herdr.
-seq=$(jq -n 'now*1000000|floor' 2>/dev/null) || exit 0
+seq=$(harness_json -n 'now*1000000|floor' 2>/dev/null) || exit 0
+mkdir -p -- "${cache%/*}" 2>/dev/null && printf '%s\n' "$new" 2>/dev/null > "$cache" || true
 
 # A two-second watchdog keeps a hung socket from blocking or piling up.
 send() {

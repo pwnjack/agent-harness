@@ -1,5 +1,6 @@
 use std::{env, fs, path::Path, process::ExitCode};
 
+mod json_filter;
 mod snapshot;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -15,6 +16,7 @@ fn run() -> Result<()> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     match args.as_slice() {
         [cmd] if cmd == "--version" => println!("harness-tool {}", env!("CARGO_PKG_VERSION")),
+        [cmd, rest @ ..] if cmd == "json-filter" => return json_filter::run(rest),
         [cmd, config] if cmd == "codex-model" => {
             let config = fs::read_to_string(config)?;
             // Do not put live config contents in a diagnostic.

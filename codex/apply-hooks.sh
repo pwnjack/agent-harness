@@ -4,27 +4,30 @@
 # only when something changed. Usage: apply-hooks.sh (no arguments).
 set -euo pipefail
 
+harness_json_repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+. "$harness_json_repo/lib/json.sh"
+
 target="${CODEX_HOME:-$HOME/.codex}/hooks.json"
 cmd="bash '$HOME/.claude/harness/codex/hooks/sidebar.sh'"
 
 [ -d "$(dirname "$target")" ] || { echo "codex: not installed, skipping"; exit 0; }
 
 if [ -f "$target" ]; then
-  jq -es 'length == 1 and (.[0] | type == "object")' "$target" >/dev/null 2>&1 \
+  harness_json -es 'length == 1 and (.[0] | type == "object")' "$target" >/dev/null 2>&1 \
     || { echo "codex: hooks.json is not valid JSON; left unchanged"; exit 1; }
   current=$(cat -- "$target")
 else
   current='{"hooks":{}}'
 fi
 
-merged=$(printf '%s' "$current" | jq --arg cmd "$cmd" '
+merged=$(printf '%s' "$current" | harness_json --arg cmd "$cmd" '
   .hooks = (.hooks // {})
   | reduce ("SessionStart", "UserPromptSubmit", "PostToolUse", "Stop") as $event (.;
       if any(.hooks[$event][]?.hooks[]?; .command == $cmd) then .
       else .hooks[$event] = ((.hooks[$event] // []) + [{hooks: [{type: "command", command: $cmd, timeout: 5}]}])
       end)')
 
-if [ -f "$target" ] && [ "$(printf '%s' "$current" | jq -S .)" = "$(printf '%s' "$merged" | jq -S .)" ]; then
+if [ -f "$target" ] && [ "$(printf '%s' "$current" | harness_json -S .)" = "$(printf '%s' "$merged" | harness_json -S .)" ]; then
   echo "codex: hooks.json already up to date"
   exit 0
 fi
