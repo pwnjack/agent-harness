@@ -13,10 +13,10 @@ is not a framework and makes no promise of stability.
   agent takes on its own:
   - `design` brainstorms an idea, has `grill` challenge it, and writes a spec.
   - `write-plan` turns the spec into small, checkable tasks.
-  - `build` implements them, directly or through workers (`delegate`, each in
-    a visible pane).
-  - `review` gets the change reviewed blind by the other model family and
-    fixes what holds.
+  - `build` implements them, directly or through workers (`delegate`). Workers
+    use visible panes inside Herdr and an already permitted interface outside it.
+  - `review` seeks a blind cross-family review and fixes what holds. Without
+    an independent reviewer, it reports review as pending.
   - `wrap-up` cleans up at the end of a session, `handover` writes the note
     the next session starts from, and `learn` turns a correction into the
     narrowest lasting fix, in the harness itself when that is where it

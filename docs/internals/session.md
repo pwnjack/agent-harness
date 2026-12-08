@@ -11,7 +11,8 @@
   skills each repeat their side of it in their first paragraph, each skill
   ends by naming the next, and `test-skills.sh` checks all of it. Every skill
   runs for the user (`/name`) and for the agent alike. `delegate` is the
-  manual for handing work to a pane.
+  manual for handing work to a visible pane in Herdr or a permitted worker
+  interface outside it.
 - **Small work has no file.** `build` takes a change whose scope fits in
   three lines straight from the request. Those lines are its plan and its
   acceptance, and `review` writes them into the reviewer's brief. A bug's
