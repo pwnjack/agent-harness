@@ -112,6 +112,8 @@ check "review: reruns checks unless the tree is unchanged; worker claims do not 
   says "$here/review/SKILL.md" "Re-run the verification commands yourself unless the tree is unchanged since they last passed; a worker's claim does not count."
 check "review: report-only reviews log nothing" \
   says "$here/review/SKILL.md" 'Log the yield after a review that fixed findings (a report-only review logs nothing)'
+check "global: the Agent-tool rule names the web-fetch exception the guard allows" \
+  says "$here/../CLAUDE.global.md" 'never through the Agent tool (web-fetch aside)'
 check "review: no independent reviewer reports pending, logs nothing, leaves the PR" \
   says "$here/review/SKILL.md" 'report independent review as pending, not passed: log nothing, leave PR status alone'
 check "wrap-up: fetches before comparing with the remote" \
