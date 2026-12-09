@@ -69,7 +69,7 @@ fix only what the user picks.
 4. Tell the user once: found, held, fixed, and the remaining findings with
    the rubric's numbers, so they can pick ("fix 2 and 5").
 5. Log the yield after a review that fixed findings (a report-only review
-   logs nothing), `<elapsed>` being the verdict line's seconds:
+   logs nothing), `<elapsed>` being the verdict line's seconds, or `''` without one:
 
    ```bash
    state=${XDG_STATE_HOME:-$HOME/.local/state}; mkdir -p "$state"
