@@ -5,8 +5,9 @@ description: Hand implementation, review or exploration to another model (Claude
 
 # Delegate
 
-Do trivial, ambiguous and architectural work yourself. Hand off what a brief
-can fully describe: a worker starts without this conversation.
+Do trivial, ambiguous and architectural work yourself. Hand off when it pays:
+a fresh context, or independent tasks at once. A worker starts without this
+conversation.
 
 ## Who
 
