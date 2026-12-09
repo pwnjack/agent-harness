@@ -84,7 +84,7 @@ Always:
   `~/.claude/harness/claude/skills/<name>/SKILL.md`.
 - The `delegate` skill decides who does handed-off work. Inside Herdr every
   subagent, read-only exploration included, runs in a visible pane through
-  it, never through the Agent tool, so the user can watch it.
+  it, never through the Agent tool (web-fetch aside), so the user can watch it.
 - Every non-trivial change gets one blind review from the other model family
   (the `review` skill) before you call it done: a model misses its own blind
   spots.

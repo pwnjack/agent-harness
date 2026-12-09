@@ -571,6 +571,8 @@ LAND=0 verdict idlequota 5 QUOTA yes  # rejected before it ever started
 verdict mentions    3 BLOCKED  no     # a task that talks about limits is not a quota hit
 verdict tailmention 3 BLOCKED  no     # not even with the words at the bottom of the screen
 verdict earlyblock  3 BLOCKED  no     # an approval question before the first poll
+if grep -qxF -- '--- screen: last 40 non-blank lines ---' <<<"$last"
+then echo "ok   pane screen: says the screen is cut to its last 40 lines"; else echo "FAIL pane screen: no cut label"; fail=1; fi
 if [[ ${last##*$'\n'} == *"send-keys p1 "*"pane.sh --wait p1 $tmp/handoff/impl-t-earlyblock-"* ]]
 then echo "ok   pane blocked: next names the key press and the --wait to run"; else echo "FAIL pane blocked: next was '${last##*$'\n'}'"; fail=1; fi
 QUIET=0 verdict noreport 4 NOREPORT no

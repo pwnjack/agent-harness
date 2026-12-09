@@ -189,7 +189,7 @@ finish() { # verdict exit-code [close]
   if [ "$1" = REPORT ]; then
     jq '{status, summary, files_changed, blockers, concerns}' <<<"$body"
   else
-    echo "--- screen ---"; screen 40
+    echo "--- screen: last 40 non-blank lines ---"; screen 40
   fi
   hint "$1" "$kept"
   [ "${3:-}" = close ] && herdr pane close "$pane" >/dev/null 2>&1

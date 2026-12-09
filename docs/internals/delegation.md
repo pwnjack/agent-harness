@@ -48,7 +48,8 @@ The rules an orchestrator follows are in the skills (`delegate`, `review`,
 - **Effort** is `low`, `medium`, `high` or `xhigh` for both families. Never
   `max`; never Codex `ultra`, which turns on its own delegation.
 - **Review yield.** The `review` skill appends one line per review (date,
-  repository, reviewer, findings, held, fixed) to `harness-reviews.tsv` under
+  repository, reviewer, findings, held, fixed, seconds taken; older lines
+  have no seconds) to `harness-reviews.tsv` under
   `XDG_STATE_HOME`.
 
 ## Advisor
