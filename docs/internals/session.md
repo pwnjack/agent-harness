@@ -36,12 +36,13 @@
   scope. The delegated reviewer only reports findings in either case.
 - **Wrap-up is cleanup, not a report.** It verifies the final state,
   inventories what the session created (panes, briefs and reports, scratchpad
-  and mockup files, servers and stacks, worktrees, branches), removes only
-  that after looking at each item, confirms with command output, then runs
-  `handover` and `learn`. Unmerged or unpushed work, other sessions' panes and
-  stashes the session did not create are never touched. A session that
-  changed nothing and started nothing skips the inventory, the cleanup and
-  the confirmation, unless it was resumed or compacted.
+  and mockup files, servers, stacks and background commands, worktrees,
+  branches), removes only that after looking at each item, confirms with
+  command output, then runs `handover` and `learn`. Unmerged or unpushed work,
+  other sessions' panes and stashes the session did not create are never
+  touched. A session that changed nothing and started nothing skips the
+  inventory, the cleanup and the confirmation, unless it was resumed or
+  compacted.
 - **Handover is one rolling note.** `handoff.md` in the project's memory has
   five parts in a fixed order: state, decisions, next, leftovers, pending from
   the user. It is rewritten in place; the brain keeps the earlier versions.

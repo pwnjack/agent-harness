@@ -173,6 +173,10 @@ done
 check "wrap-up: never pkill -f, and only this session's items" \
   bash -c 'grep -q "Never \`pkill -f\`" "$1" && grep -q "only what this session made" "$1"' \
   _ "$here/wrap-up/SKILL.md"
+check "wrap-up: inventories background commands with servers" \
+  says "$here/wrap-up/SKILL.md" '| Servers, stacks, background commands | `ss -ltnp`; launch output and task notices for PIDs; `ps -eo pid,etime,args` |'
+check "wrap-up: confirms nothing the session started is left" \
+  says "$here/wrap-up/SKILL.md" 'and nothing this session started is left.'
 check "wrap-up: deletes only branches this session created" \
   bash -c 'grep -q "only branches this session created" "$1" && tr "\n" " " < "$1" | tr -s " " | grep -q "each merged branch it created"' \
   _ "$here/wrap-up/SKILL.md"

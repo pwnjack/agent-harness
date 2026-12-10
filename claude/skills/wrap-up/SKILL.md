@@ -29,8 +29,8 @@ session cannot know that, and skips none.
    |---|---|
    | Worker panes | `herdr pane list`, by the names `pane.sh` gave |
    | Briefs and reports | `command ls /tmp/delegate` |
-   | Scratchpad and mockup files | the session's scratchpad and any mockup directory it served |
-   | Servers and stacks | `ss -ltnp`; the launch output for PIDs |
+   | Scratchpad and mockup files | the session's scratchpad and mockup directories |
+   | Servers, stacks, background commands | `ss -ltnp`; launch output and task notices for PIDs; `ps -eo pid,etime,args` |
    | Worktrees | `git worktree list` |
    | Branches | `git branch --merged origin/<integration>`, with `-r` for origin; only branches this session created |
 
@@ -54,10 +54,9 @@ session cannot know that, and skips none.
      points there: `git push --force-with-lease=<branch>:$sha origin
      --delete <branch>` refuses when someone pushed to it since. Unmerged
      branches, other people's branches and stashes you did not create stay.
-   - Anything kept gets a reason in the report.
 4. **Confirm** with commands and their output: the tree is clean, the
    current and integration branches match origin apart from unpushed commits
-   under pending, and no pane or server of this session is left.
+   under pending, and nothing this session started is left.
 5. **Record.** Run the `handover` skill; it writes nothing when nothing
    passes on.
 6. **Learn.** Run the `learn` skill for every correction, defect or harness
