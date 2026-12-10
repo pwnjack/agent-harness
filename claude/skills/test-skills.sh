@@ -174,7 +174,9 @@ check "wrap-up: never pkill -f, and only this session's items" \
   bash -c 'grep -q "Never \`pkill -f\`" "$1" && grep -q "only what this session made" "$1"' \
   _ "$here/wrap-up/SKILL.md"
 check "wrap-up: inventories background commands with servers" \
-  says "$here/wrap-up/SKILL.md" '| Servers, stacks, background commands | `ss -ltnp`; the session'\''s task handles; a PID only once verified as this session'\''s |'
+  says "$here/wrap-up/SKILL.md" '| Servers, stacks, background commands | the session'\''s task handles; `ps -axo pid,etime,command`, its own PIDs only |'
+check "wrap-up: stops a background task by its own handle" \
+  says "$here/wrap-up/SKILL.md" 'Processes: a task handle'\''s own stop, the stack'\''s stop command, or `kill <pid>` in its own call.'
 check "wrap-up: confirms nothing the session started is left" \
   says "$here/wrap-up/SKILL.md" 'and nothing this session started is left.'
 check "wrap-up: deletes only branches this session created" \

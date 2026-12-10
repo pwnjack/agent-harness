@@ -30,7 +30,7 @@ resumed or compacted session cannot know that, and skips none.
    | Worker panes | `herdr pane list`, by the names `pane.sh` gave |
    | Briefs and reports | `command ls /tmp/delegate` |
    | Scratchpad and mockup files | the session's scratchpad and mockup directories |
-   | Servers, stacks, background commands | `ss -ltnp`; the session's task handles; a PID only once verified as this session's |
+   | Servers, stacks, background commands | the session's task handles; `ps -axo pid,etime,command`, its own PIDs only |
    | Worktrees | `git worktree list` |
    | Branches | `git branch --merged origin/<integration>`, with `-r` for origin; only branches this session created |
 
