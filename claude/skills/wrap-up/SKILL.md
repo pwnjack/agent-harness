@@ -14,8 +14,8 @@ reports what it would clean instead. Nothing is pushed or merged unasked.
 ## Steps, in order
 
 A session that changed nothing and started nothing (no edit, commit, pane,
-server, worktree or branch) skips steps 2 to 4. A resumed or compacted
-session cannot know that, and skips none.
+server, background command, worktree or branch) skips steps 2 to 4. A
+resumed or compacted session cannot know that, and skips none.
 
 1. **Verify.** `git fetch --prune` first, so every comparison below is
    against the live remote. `git status --short --branch` shows what is
@@ -30,15 +30,15 @@ session cannot know that, and skips none.
    | Worker panes | `herdr pane list`, by the names `pane.sh` gave |
    | Briefs and reports | `command ls /tmp/delegate` |
    | Scratchpad and mockup files | the session's scratchpad and mockup directories |
-   | Servers, stacks, background commands | `ss -ltnp`; launch output and task notices for PIDs; `ps -eo pid,etime,args` |
+   | Servers, stacks, background commands | `ss -ltnp`; the session's task handles; a PID only once verified as this session's |
    | Worktrees | `git worktree list` |
    | Branches | `git branch --merged origin/<integration>`, with `-r` for origin; only branches this session created |
 
 3. **Clean up**, only what this session made:
    - Panes: `herdr pane close <pane>` for finished worker panes, never
      another session's.
-   - Processes: `kill <pid>` in its own call, or the stack's own stop
-     command. Never `pkill -f` a pattern: it kills the shell running it.
+   - Processes: a task handle's own stop, the stack's stop command, or
+     `kill <pid>` in its own call. Never `pkill -f` a pattern: it kills the shell running it.
    - Files: remove this session's briefs, reports, scratchpad files and
      mockup directories in a call of their own, so a refused removal takes
      no other command with it.
@@ -57,8 +57,7 @@ session cannot know that, and skips none.
 4. **Confirm** with commands and their output: the tree is clean, the
    current and integration branches match origin apart from unpushed commits
    under pending, and nothing this session started is left.
-5. **Record.** Run the `handover` skill; it writes nothing when nothing
-   passes on.
+5. **Record.** Run the `handover` skill.
 6. **Learn.** Run the `learn` skill for every correction, defect or harness
    friction of this session not recorded yet.
 7. **Report** in three parts: removed, kept and why, pending. Nothing

@@ -149,7 +149,7 @@ check "review: the brief pins the branch or PR diff" \
 check "global: the skipped-and-risk footer ends reports of work or findings" \
   says "$g" 'End a report of work or findings with one or two lines'
 check "wrap-up: a session that made nothing skips inventory, cleanup and confirmation" \
-  says "$here/wrap-up/SKILL.md" 'A session that changed nothing and started nothing (no edit, commit, pane, server, worktree or branch) skips steps 2 to 4. A resumed or compacted session cannot know that, and skips none.'
+  says "$here/wrap-up/SKILL.md" 'A session that changed nothing and started nothing (no edit, commit, pane, server, background command, worktree or branch) skips steps 2 to 4. A resumed or compacted session cannot know that, and skips none.'
 check "delegate: an explore brief is the first line and the question" \
   says "$here/delegate/SKILL.md" 'A read-only `explore` brief needs only the first line, the question and where to look.'
 
@@ -174,7 +174,7 @@ check "wrap-up: never pkill -f, and only this session's items" \
   bash -c 'grep -q "Never \`pkill -f\`" "$1" && grep -q "only what this session made" "$1"' \
   _ "$here/wrap-up/SKILL.md"
 check "wrap-up: inventories background commands with servers" \
-  says "$here/wrap-up/SKILL.md" '| Servers, stacks, background commands | `ss -ltnp`; launch output and task notices for PIDs; `ps -eo pid,etime,args` |'
+  says "$here/wrap-up/SKILL.md" '| Servers, stacks, background commands | `ss -ltnp`; the session'\''s task handles; a PID only once verified as this session'\''s |'
 check "wrap-up: confirms nothing the session started is left" \
   says "$here/wrap-up/SKILL.md" 'and nothing this session started is left.'
 check "wrap-up: deletes only branches this session created" \
