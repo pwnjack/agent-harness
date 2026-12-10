@@ -6,8 +6,8 @@ description: One blind cross-family review against the spec or plan. Use for "re
 # Review
 
 One review per change, by a model that did not write it and has not seen
-what the writer said about it. A change you would have made directly (a line,
-a rename, a config tweak) needs none.
+what the writer said about it. A trivial change (a line, a rename, a config
+tweak) needs none.
 
 ## What
 
@@ -31,7 +31,7 @@ the default branch.
 ## Who
 
 The other family, with model and effort from the `delegate` skill's table:
-Claude's work (yours included) goes to Codex, Codex's to Claude. If Codex
+Claude's work goes to Codex, Codex's to Claude. If Codex
 cannot review Claude's work, a different Claude model does (`opus` for
 Sonnet's work, `sonnet` for yours or Opus's); say it was same-family. Never
 a reviewer that saw the implementation conversation.
@@ -44,7 +44,8 @@ status alone, and open any PR you are asked for as a draft.
 
 The goal, the acceptance criteria (the spec or plan path; with no file, the
 three scope lines from the `build` skill or the approved steps, written out),
-what to review as above, the checks the reviewer may run, and these lines.
+what to review as above, the checks the reviewer may run, each by its
+command (browser sessions capped), and these lines.
 Never the implementer's report or test claims.
 
 > Read `~/.claude/harness/claude/skills/review/rubric.md` and follow it.
@@ -67,7 +68,7 @@ fix only what the user picks.
    since they last passed; a worker's claim does not count. Only a fix
    that changed the design goes back to the same reviewer, once.
 4. Tell the user once: found, held, fixed, and the remaining findings with
-   the rubric's numbers, so they can pick ("fix 2 and 5").
+   the rubric's numbers, so they can pick.
 5. Log the yield after a review that fixed findings (a report-only review
    logs nothing), `<elapsed>` being the verdict line's seconds, or `''` without one:
 

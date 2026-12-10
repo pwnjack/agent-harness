@@ -195,7 +195,9 @@ check "review: the rubric is report-only" grep -q 'edit no file' "$here/review/r
 check "review: the rubric keeps the reviewer to the commands its brief names" \
   grep -q 'Run only the commands the brief names' "$here/review/rubric.md"
 check "review: the brief names the checks the reviewer may run" \
-  says "$here/review/SKILL.md" 'the checks the reviewer may run'
+  says "$here/review/SKILL.md" 'the checks the reviewer may run, each by its command'
+check "review: a browser check in the brief caps its sessions" \
+  says "$here/review/SKILL.md" 'each by its command (browser sessions capped)'
 
 # --- no pinned model identifiers in instruction text ---------
 check "no pinned model ids in skill, instruction or manual text" \

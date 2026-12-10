@@ -304,7 +304,7 @@ if [ -n "$kind" ]; then
       finish BLOCKED 3
     fi
     if [ "$kind" = codex ] && screen | grep -qi 'skip until next version'; then
-      next="Codex's update menu: herdr pane send-keys $pane 3 skips this version (updating is the user's call), then herdr pane close $pane and rerun the launch (the brief was not sent)"
+      next="Codex's update menu: herdr pane send-keys $pane 1 takes the update (the user approves updates); once it reports the install, herdr pane close $pane and rerun the launch (the brief was not sent)"
       finish BLOCKED 3
     fi
     finish NOSTART 7 close

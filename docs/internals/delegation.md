@@ -8,8 +8,8 @@ The rules an orchestrator follows are in the skills (`delegate`, `review`,
 - **Review is cross-family and blind.** The reviewer reads
   `claude/skills/review/rubric.md` from its brief, so the rubric costs context
   only in the reviewer's session. It never sees the implementer's report and
-  runs only the commands the brief names, so a review never waits at a
-  sandbox prompt for a server, a browser or a build of its own. Without an
+  runs only the commands the brief names, so a review waits at a sandbox
+  prompt only for those, and a browser check caps its sessions. Without an
   independent reviewer, review stays pending.
 - **Inside Herdr, every worker runs in a pane**, Claude and Codex alike, so the user
   can watch it. `pane.sh` spawns, prompts and waits in one background call,

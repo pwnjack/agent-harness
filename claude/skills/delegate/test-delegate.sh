@@ -613,8 +613,8 @@ verdict trustblock  3 BLOCKED  no    # a first-run trust prompt stays answerable
 if [[ $last == *'next: first-run folder trust prompt'*'rerun the launch'* ]]
 then echo "ok   pane trustblock: next says to rerun, not to wait"; else echo "FAIL pane trustblock: next was '${last##*$'\n'}'"; fail=1; fi
 verdict updatemenu  3 BLOCKED  no    # Codex's update menu stays answerable too
-if [[ $last == *"next: Codex's update menu"*'send-keys'*' 3 '*'rerun the launch'* ]]
-then echo "ok   pane updatemenu: next names the skip key and the rerun"; else echo "FAIL pane updatemenu: next was '${last##*$'\n'}'"; fail=1; fi
+if [[ $last == *"next: Codex's update menu"*'send-keys'*' 1 takes the update'*'rerun the launch'* ]]
+then echo "ok   pane updatemenu: next names the update key and the rerun"; else echo "FAIL pane updatemenu: next was '${last##*$'\n'}'"; fail=1; fi
 verdict updatemenu  7 NOSTART  yes claude sonnet medium impl t-menu "$b"   # the menu is Codex's alone
 verdict startfail   7 NOSTART  yes   # any other start failure still closes the pane
 verdict gone        6 GONE     no
