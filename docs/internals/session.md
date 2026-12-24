@@ -14,6 +14,9 @@
   runs for the user (`/name`) and for the agent alike. `delegate` is the
   manual for handing work to a visible pane in Herdr or a permitted worker
   interface outside it.
+- **One approval per change.** The user's yes to the spec covers its plan, so
+  work runs from there to a reviewed branch. `write-plan` asks again only with
+  no spec, a Risky task, or a scope that outgrew the spec.
 - **Small work has no file.** `build` takes a change whose scope fits in
   three lines straight from the request. Those lines are its plan and its
   acceptance, and `review` writes them into the reviewer's brief. A bug's

@@ -57,6 +57,8 @@ already in the way is moved aside, never deleted. To undo it all, follow
   models, advisor.
 - [`docs/internals/session.md`](docs/internals/session.md): the loop,
   wrap-up and handover.
+- [`docs/internals/cloud.md`](docs/internals/cloud.md): cloud sessions,
+  Projects and scheduled tasks.
 - [`docs/internals/brain.md`](docs/internals/brain.md): the memory repository
   and the learning skill.
 

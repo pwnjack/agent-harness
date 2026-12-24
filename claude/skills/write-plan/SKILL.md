@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Turn an approved spec, or a decided change too big to say in three lines, into an ordered list of small, checkable tasks. Use for "write the plan", "plan this", "break this down", /write-plan, and after the design skill's spec is approved.
+description: Turn an approved spec, or a decided change too big for three lines, into an ordered list of small checkable tasks. Use for "write the plan", "plan this", "break this down", /write-plan, and after the design skill's spec is approved.
 ---
 
 # Write plan
@@ -36,8 +36,8 @@ Risky:  <only for a data migration, auth or access rules, money, or deleting
 - No code, except a signature or schema two tasks share.
 - A task that adds non-trivial logic names its test in Check.
 - Say which tasks are independent; those may run in parallel.
-- Deleting and reusing come before adding. A task with nothing to check
-  folds into the one that needs it.
+- Deleting and reusing come before adding. A task with no check
+  folds into one that needs it.
 
 ## 3. Done when
 
@@ -46,4 +46,6 @@ does what Out of scope names.
 
 ## 4. Approval
 
-The user approves the plan or changes it. Next: the `build` skill.
+An approved spec covers its plan: go on. The user approves first when there
+is no spec, a task is Risky, or the scope outgrew the spec. Next: the `build`
+skill.

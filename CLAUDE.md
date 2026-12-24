@@ -7,7 +7,7 @@ tighten or delete a line before adding one.
 Before changing a part, read its file in `docs/internals/`: `setup.md`
 (wiring, settings, removal), `brain.md` (memory repository, learning skill),
 `delegation.md` (panes, models, advisor), `session.md` (the loop, wrap-up and
-handover). Each test suite says what it covers in its header.
+handover), `cloud.md` (cloud sessions, Projects, scheduled tasks). Each test suite says what it covers in its header.
 
 This repository tracks only what was authored here: the skills, hooks, status
 line, brain scripts, Herdr and Codex wiring, global instructions and curated

@@ -1,6 +1,6 @@
 ---
 name: build
-description: Implement a decided change, an approved plan task by task or a small change straight from the request, directly or through workers, then review the whole change and fix what the review finds. Use for "build it", "implement the plan", "go", /build, after the write-plan skill's plan is approved, and for a small change or a bug fix that needs no plan.
+description: Implement a decided change, an approved plan task by task or a small change straight from the request, directly or through workers, then review the whole change and fix what the review finds. Use for "build it", "implement the plan", "go", /build, after the write-plan skill, and for a small change or bug fix with no plan.
 ---
 
 # Build
@@ -49,7 +49,8 @@ and report it. Never improvise past it.
 
 1. Run the project's full checks, unless the last task already ran them on
    this same tree.
-2. Show each Acceptance line true by running something, not by the diff.
+2. Show each Acceptance line true by running it (the project's `verify`
+   skill, if any), not by the diff.
 3. Run the `review` skill on the branch against the spec and plan, or your
    three lines or the approved steps.
 
