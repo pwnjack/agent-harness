@@ -371,17 +371,7 @@ else no 'secret: no commit and value absent from stderr'; fi
 
 # Split so GitHub push protection does not take the Stripe fixtures for real keys.
 live=live
-while IFS=$'\t' read -r name secret; do
-  fixture
-  printf '%s\n' "$secret" >> "$memory/note.md"
-  run
-  if [ "$result" -eq 1 ] && ! head_oid >/dev/null && [ -z "$(remote_oid)" ] \
-     && grep -Fq -- "secret ($name)" "$case_dir/stderr" \
-     && ! grep -Fq -- "$secret" "$case_dir/stderr"; then
-    ok "secret ($name): unborn commit refused without exposing value"
-  else no "secret ($name): unborn commit refused without exposing value"; fi
-done <<SECRETS
-anthropic	sk-ant-abcdefghijklmnopqrstuvwxyz012345
+secrets="anthropic	sk-ant-abcdefghijklmnopqrstuvwxyz012345
 github	ghp_abcdefghijklmnopqrstuvwxyz012345
 github-pat	github_pat_abcdefghijklmnopqrstuvwxyz012345
 google	AIzaabcdefghijklmnopqrstuvwxyz012345678
@@ -392,8 +382,19 @@ stripe	sk_${live}_abcdefghijklmnopqrstuvwx
 gitlab	glpat-abcdefghijklmnopqrst
 huggingface	hf_abcdefghijklmnopqrstuvwxyz0123
 npm	npm_abcdefghijklmnopqrstuvwxyz0123456789
-assignment	SERVICE_TOKEN = 'abcdefghijklmnop012345'
-SECRETS
+assignment	SERVICE_TOKEN = 'abcdefghijklmnop012345'"
+fixture
+while IFS=$'\t' read -r name secret; do
+  printf '%s\n' "$secret" > "$memory/$name.md"
+done <<< "$secrets"
+run
+while IFS=$'\t' read -r name secret; do
+  if [ "$result" -eq 1 ] && ! head_oid >/dev/null && [ -z "$(remote_oid)" ] \
+     && grep -Fqx -- "brain: refusing -home-u-proj/memory/$name.md: secret ($name)" "$case_dir/stderr" \
+     && ! grep -Fq -- "$secret" "$case_dir/stderr"; then
+    ok "secret ($name): unborn commit refused without exposing value"
+  else no "secret ($name): unborn commit refused without exposing value"; fi
+done <<< "$secrets"
 
 fixture
 run

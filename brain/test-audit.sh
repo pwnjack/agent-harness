@@ -79,17 +79,7 @@ else no 'index entry without file: ERROR names it'; fi
 # Keep expectations independent of the patterns file so a missing rule fails.
 # Split so GitHub push protection does not take the Stripe fixtures for real keys.
 live=live
-while IFS=$'\t' read -r name value; do
-  fixture
-  printf '%s\n' "$value" >> "$memory/note.md"
-  audit
-  if [ "$result" -eq 1 ] \
-     && grep -Fqx -- "ERROR -home-u-proj/memory/note.md: secret ($name)" "$tmp/output" \
-     && ! grep -Fq -- "$value" "$tmp/output"; then
-    ok "secret ($name): detected without exposing value"
-  else no "secret ($name): detected without exposing value"; fi
-done <<SECRETS
-openai	sk-abcdefghijklmnopqrstuvwxyz012345
+secrets="openai	sk-abcdefghijklmnopqrstuvwxyz012345
 anthropic	sk-ant-abcdefghijklmnopqrstuvwxyz012345
 github	ghp_abcdefghijklmnopqrstuvwxyz012345
 github	gho_abcdefghijklmnopqrstuvwxyz012345
@@ -105,8 +95,23 @@ stripe	rk_${live}_abcdefghijklmnopqrstuvwx
 gitlab	glpat-abcdefghijklmnopqrst
 huggingface	hf_abcdefghijklmnopqrstuvwxyz0123
 npm	npm_abcdefghijklmnopqrstuvwxyz0123456789
-assignment	SERVICE_TOKEN = 'abcdefghijklmnop012345'
-SECRETS
+assignment	SERVICE_TOKEN = 'abcdefghijklmnop012345'"
+fixture
+number=0
+while IFS=$'\t' read -r name value; do
+  number=$((number + 1))
+  printf '%s\n' "$value" > "$memory/$number.md"
+done <<< "$secrets"
+audit
+number=0
+while IFS=$'\t' read -r name value; do
+  number=$((number + 1))
+  if [ "$result" -eq 1 ] \
+     && grep -Fqx -- "ERROR -home-u-proj/memory/$number.md: secret ($name)" "$tmp/output" \
+     && ! grep -Fq -- "$value" "$tmp/output"; then
+    ok "secret ($name): detected without exposing value"
+  else no "secret ($name): detected without exposing value"; fi
+done <<< "$secrets"
 
 fixture
 printf 'sk-abcdefghijklmnopqrstuvwxyz012345\n' >> "$memory/MEMORY.md"
@@ -282,6 +287,7 @@ if [ "$result" -eq 1 ] && exact 'ERROR -home-u-proj/memory/note.md: secret (last
 else no 'patterns file without final newline: last rule is scanned'; fi
 
 for unreadable in note.md MEMORY.md; do
+  if [ "$(id -u)" = 0 ]; then ok "skip: root can read an unreadable $unreadable"; continue; fi
   fixture
   chmod 000 -- "$memory/$unreadable"
   printf 'sk-abcdefghijklmnopqrstuvwxyz012345\n' > "$memory/z.md"
