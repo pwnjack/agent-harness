@@ -27,7 +27,8 @@ environment's network secrets, never in the script or its variables.
 
 | Part | In the cloud |
 |---|---|
-| Global instructions | loaded from `~/.claude/CLAUDE.md` |
+| Repository `CLAUDE.md` | loaded at the start |
+| Global instructions | on disk at `~/.claude/CLAUDE.md`; a project thread does not load them, so the project instructions below tell it to read them |
 | Skills | on disk; the global instructions name their path when they are not listed |
 | Hooks, status line | not to be relied on: Claude Code documents no user hooks there |
 | Herdr panes | none; `delegate` uses the Agent tool |
@@ -46,6 +47,9 @@ One project per product. Paste this into Project settings > General > Project
 instructions and fill in the brackets:
 
 ```text
+Before anything else, read ~/.claude/CLAUDE.md and follow it as my personal
+instructions.
+
 Goal: [the outcome this project exists for, with a number if there is one].
 Repositories: [owner/repo]. Branch from [main].
 
