@@ -62,8 +62,14 @@ while IFS= read -r -d '' file; do
 done < "$tmp/candidates"
 if "$invalid"; then exit 1; fi
 
-secret=false
+secret=false patterns=()
 while IFS=$'\t' read -r name re || [ -n "$name" ]; do
+  patterns+=(-e "$re")
+done < "$here/patterns"
+# One scan for every pattern; name the matching ones only after a hit or error.
+result=0
+git grep --cached -q -E "${patterns[@]}" -- . || result=$?
+if [ "$result" -ne 1 ]; then while IFS=$'\t' read -r name re || [ -n "$name" ]; do
   if git grep --cached -l -z -E -e "$re" -- . > "$tmp/matches"; then
     while IFS= read -r -d '' file; do
       printf 'brain: refusing %q: secret (%s)\n' "$file" "$name" >&2
@@ -73,7 +79,7 @@ while IFS=$'\t' read -r name re || [ -n "$name" ]; do
     result=$?
     [ "$result" -eq 1 ] || refuse 'secret scan failed'
   fi
-done < "$here/patterns"
+done < "$here/patterns"; fi
 if "$secret"; then exit 1; fi
 
 tree=$(git write-tree)
