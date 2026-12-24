@@ -34,9 +34,9 @@ Risky:  <only for a data migration, auth or access rules, money, or deleting
 
 - Exact names: paths, functions, tables, routes, the copy a screen shows.
 - No code, except a signature or schema two tasks share.
-- A task that adds non-trivial logic names its test in Check.
-- Say which tasks are independent; those may run in parallel.
-- Deleting and reusing come before adding. A task with no check
+- Non-trivial logic names its test in Check.
+- Mark independent tasks; those may run in parallel.
+- Delete and reuse before adding. A task with no check
   folds into one that needs it.
 
 ## 3. Done when
@@ -46,6 +46,6 @@ does what Out of scope names.
 
 ## 4. Approval
 
-An approved spec covers its plan: go on. The user approves first when there
-is no spec, a task is Risky, or the scope outgrew the spec. Next: the `build`
-skill.
+Asked for the plan alone: stop here. An approved spec covers its plan: go on.
+The user approves first when there is no spec, a task is Risky, or the scope
+outgrew the spec. Next: the `build` skill.

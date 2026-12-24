@@ -90,9 +90,9 @@ Raise the thread limit once pull requests come back needing no rework.
   In a monorepo, each package can have its own.
 - A ruleset on the integration branch that requires a pull request and passing
   checks. Instructions are requests; the ruleset is the control.
-- Codex code review, turned on for the repository in Codex's settings with
-  automatic reviews: it reviews a pull request once that is marked ready. It
-  can read the pull request's description, so it is not a fully blind review.
+- Optional, with a Codex subscription: Codex code review, turned on in Codex's
+  settings with automatic reviews. It reviews a pull request once that is
+  marked ready, and can read its description, so it is not fully blind.
 
 A project thread loads a repository's `CLAUDE.md` and skills but not its
 `.claude/settings.json` hooks and permissions, so a rule that must hold belongs

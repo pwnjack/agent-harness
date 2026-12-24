@@ -98,8 +98,10 @@ check "write-plan: plans a decided change that has no spec" \
   says "$here/write-plan/SKILL.md" 'No spec, because nothing was left to design: write the plan alone'
 check "write-plan: sends a three-line scope to build" \
   says "$here/write-plan/SKILL.md" 'A scope that fits in three lines, or steps the user approved, needs no plan: the `build` skill.'
-check "write-plan: an approved spec covers its plan, except risk or growth" \
-  says "$here/write-plan/SKILL.md" 'An approved spec covers its plan: go on. The user approves first when there is no spec, a task is Risky, or the scope outgrew the spec.'
+check "design: the approval says a yes covers the plan and the build" \
+  says "$here/design/SKILL.md" 'Ask for approval or changes, saying that a yes covers the plan and the build.'
+check "write-plan: stops at a plan-only request; else an approved spec covers its plan, except risk or growth" \
+  says "$here/write-plan/SKILL.md" 'Asked for the plan alone: stop here. An approved spec covers its plan: go on. The user approves first when there is no spec, a task is Risky, or the scope outgrew the spec.'
 check "build: acceptance runs through the project's verify skill" \
   says "$here/build/SKILL.md" "Show each Acceptance line true by running it (the project's \`verify\` skill, if any), not by the diff."
 check "review: the delegated reviewer does not edit or act on a PR" \
