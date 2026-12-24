@@ -31,9 +31,8 @@ open in the spec.
 
 ## 3. Spec
 
-Each part as short as it can be and still be checked, read by an
-implementer and a reviewer with none of this conversation; an empty one says
-"none".
+Each part short but checkable, for implementers and reviewers with none of
+this conversation; an empty one says "none".
 
 1. **Goal.** What must be true when done, and for whom.
 2. **Out of scope.** Every feature, option and flexibility skipped, by name.
@@ -47,5 +46,5 @@ implementer and a reviewer with none of this conversation; an empty one says
 
 ## 4. Approval
 
-The user approves or changes the file. Commit it only if the project tracks
-its specs. Next: the `write-plan` skill.
+Ask for approval or changes, saying that a yes covers the plan and the build.
+Commit it only if the project tracks its specs. Next: the `write-plan` skill.
