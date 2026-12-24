@@ -371,9 +371,11 @@ else no 'secret: no commit and value absent from stderr'; fi
 
 # Split so GitHub push protection does not take the Stripe fixtures for real keys.
 live=live
+# One secret per run: the single-pass scan must find each pattern by itself.
+# A refused run commits nothing, so one fixture serves them all.
+fixture
 while IFS=$'\t' read -r name secret; do
-  fixture
-  printf '%s\n' "$secret" >> "$memory/note.md"
+  printf '%s\n' "$secret" > "$memory/secret.md"
   run
   if [ "$result" -eq 1 ] && ! head_oid >/dev/null && [ -z "$(remote_oid)" ] \
      && grep -Fq -- "secret ($name)" "$case_dir/stderr" \

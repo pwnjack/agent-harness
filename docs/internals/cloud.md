@@ -35,7 +35,8 @@ environment's network secrets, never in the script or its variables.
 | Codex | none; `review` uses a different Claude model and says so. Codex's own GitHub review puts the other family back |
 | Brain | none; a project keeps its own memory |
 
-Check a new environment once, in a session on any repository:
+Check a new project once, in its first thread, after pasting the project
+instructions below. Expect `# Personal instructions`, all five skills and yes:
 
 > Without changing anything: quote the first line of your personal
 > instructions, list which of design, write-plan, build, review and learn you

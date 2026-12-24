@@ -5,11 +5,17 @@ set -uo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 self=$repo/test-setup.sh
 unset HERDR_CONFIG_PATH HERDR_PANE_ID HERDR_SOCKET_PATH HARNESS_ROLE HARNESS_SIDEBAR_SYNC
+# An inherited insteadOf rule would rewrite the brain's remote.
+unset GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS
+export GIT_CONFIG_NOSYSTEM=1
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 export HOME="$tmp/home" CLAUDE_CONFIG_DIR="$tmp/home/.claude" CODEX_HOME="$tmp/home/.codex"
 export XDG_STATE_HOME="$tmp/state" XDG_CONFIG_HOME="$tmp/config"
 mkdir -p -- "$HOME" "$CLAUDE_CONFIG_DIR/skills" "$CODEX_HOME" "$XDG_STATE_HOME" "$XDG_CONFIG_HOME" "$tmp/bin"
+# systemd-analyze --user needs a runtime directory; a container has none.
+export XDG_RUNTIME_DIR="$tmp/runtime"
+mkdir -m 700 -- "$XDG_RUNTIME_DIR"
 for command in claude codex ssh-add; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$tmp/bin/$command"
 done
@@ -215,9 +221,12 @@ else no 'plain setup: no brain repository, units, timer or auto-dream'; fi
 
 # Hide both agents even when they are installed on the host.
 mkdir -p -- "$tmp/no-claude"
-for command in awk bash basename cat cmp date dirname git grep jq ln mkdir mktemp readlink rm; do
+for command in awk bash basename cat cmp date dirname git grep jq ln mkdir mktemp readlink; do
   ln -s -- "$(command -v "$command")" "$tmp/no-claude/$command"
 done
+# rm may be a wrapper that looks up the real one on PATH.
+printf '#!%s\nPATH=%q exec rm "$@"\n' "$BASH" "$PATH" > "$tmp/no-claude/rm"
+chmod +x -- "$tmp/no-claude/rm"
 export HOME="$tmp/without-claude" CLAUDE_CONFIG_DIR="$tmp/without-claude/config"
 export CODEX_HOME="$tmp/without-claude/codex"
 if PATH="$tmp/no-claude" bash -- "$repo/setup.sh" > "$tmp/output" 2>&1 \

@@ -24,6 +24,10 @@ shift
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 errors=0
+patterns=()
+while IFS=$'\t' read -r name re || [ -n "$name" ]; do
+  patterns+=(-e "$re")
+done < "$here/patterns"
 
 error() {
   printf 'ERROR %s/memory/%s: %s\n' "$key" "$1" "$2"
@@ -42,6 +46,10 @@ sort_paths() {
 secrets() {
   local file=$1 path=$2 name re result
   if [ ! -r "$file" ]; then error "$path" 'cannot read file'; return 0; fi
+  # One scan for every pattern; name the matching ones only after a hit or error.
+  result=0
+  grep -q -E "${patterns[@]}" -- "$file" 2> /dev/null || result=$?
+  if [ "$result" -eq 1 ]; then return 0; fi
   while IFS=$'\t' read -r name re || [ -n "$name" ]; do
     if grep -l -E -e "$re" -- "$file" > /dev/null 2>&1; then
       error "$path" "secret ($name)"
