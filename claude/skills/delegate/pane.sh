@@ -219,7 +219,7 @@ else
   case "$effort" in low|medium|high|xhigh) ;; *)
     echo "effort must be low|medium|high|xhigh (got '$effort')" >&2; exit 2 ;;
   esac
-  case "$alias" in *[!a-z]*|'') usage ;; esac
+  case "$alias" in *[![:lower:]]*|'') usage ;; esac
   [[ $role =~ ^($ROLES)$ ]] || { echo "role must be $ROLES (got '$role')" >&2; exit 2; }
   [[ $task =~ ^[a-z0-9]+(-[a-z0-9]+)?$ ]] || { echo "task must be one or two a-z0-9 words joined by '-' (got '$task')" >&2; exit 2; }
   [[ ! $task =~ ^($role|dlg|claude|codex|$alias)(-|$) ]] || {
