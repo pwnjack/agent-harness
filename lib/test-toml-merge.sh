@@ -10,7 +10,7 @@ for command in systemctl uname gh ssh-add; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$tmp/bin/$command"
 done
 printf '#!/usr/bin/env bash\nprintf "claude: current\\ncodex: current\\n"\n' > "$tmp/bin/herdr"
-chmod +x -- "$tmp"/bin/*
+chmod -- +x "$tmp"/bin/*
 export PATH="$tmp/bin:$PATH"
 fail=0
 ok() { printf 'ok   %s\n' "$1"; }
@@ -69,7 +69,7 @@ if bash "$here/toml-merge.sh" test "$tmp/target.toml" "$tmp/empty.toml" "$tmp/fr
 else no "empty fragment before a multi-line fragment"; fi
 
 printf '[ui]\nrows = []\n' > "$tmp/target.toml"
-chmod 600 -- "$tmp/target.toml"
+chmod -- 600 "$tmp/target.toml"
 ln -- "$tmp/target.toml" "$tmp/link.toml"
 if merge && cmp -s -- "$tmp/link.toml" "$tmp/target.toml" \
    && [ "$(ls -l -- "$tmp/target.toml" | cut -c1-10)" = '-rw-------' ]; then

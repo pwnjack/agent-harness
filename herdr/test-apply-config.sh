@@ -25,7 +25,7 @@ case \$line in
 esac
 exit 0
 EOS
-chmod +x -- "$tmp"/bin/*
+chmod -- +x "$tmp"/bin/*
 for tool in bash awk sed mktemp cp rm cat dirname basename mkdir cmp grep; do
   ln -s -- "$(command -v "$tool")" "$tmp/nobin/$tool"
 done
@@ -91,7 +91,7 @@ check_kept() { # check_kept <label> <apply script> <env assignment>...
   if [ "$rc" = 1 ] && [ -n "$kept" ] && cmp -s "$kept" "$tmp/before" \
      && grep -qF "original kept at $kept" <<<"$out"; then ok "$label"
   else no "$label"; echo "$out"; fi
-  chmod 644 -- "$default"; rm -f -- "$default".*
+  chmod -- 644 "$default"; rm -f -- "$default".*
 }
 if [ "$(id -u)" = 0 ]; then
   ok 'failed restore after merge keeps the backup (skipped: root)'

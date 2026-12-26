@@ -43,7 +43,7 @@
 # returns, because a worker shows in `herdr agent list` only once started.
 # The kernel releases it when the holder exits or dies. After DELEGATE_LOCK_WAIT
 # seconds (default 90), or with no flock on PATH, the launch goes ahead without
-# it. --wait and --resume never lock. Needs util-linux flock (Linux only).
+# it. --wait and --resume never lock. flock is util-linux; macOS has none.
 #
 # Claude workers start with the advisor off. HARNESS_LEAF also keeps their
 # SessionStart hook from resetting the user's advisor choice. Both kinds
@@ -129,7 +129,8 @@ unlock() { exec 9>&-; }
 
 usage() { echo "usage: $0 claude|codex <alias> <effort> <role> <task> <brief> | --wait <pane> <report> [minutes] | --resume <pane> <message-file> [minutes]" >&2; exit 2; }
 # A report path no other round can share: an old path returns its old report.
-newreport() { local f; f=$(mktemp "$dir/$1-XXXXXXXX.json") && rm -f "$f" && echo "$f"; }
+# BSD mktemp fills in only trailing Xs, so the extension is added after.
+newreport() { local f; f=$(mktemp "$dir/$1-XXXXXXXX") && rm -f "$f" && echo "$f.json"; }
 # The report request every prompt ends with; the report path is always new.
 ask() { echo "You have about $(( (limit - $(date +%s) + start + 59) / 60 )) minutes before the launcher stops waiting for your report: pace the work to write it in time. Finally, even if you failed, write your report to $report as JSON with exactly these keys: status (complete|partial|failed), summary (a string), and files_changed, commands_run, tests_run, blockers, concerns (each an array of strings)."; }
 # Judges one snapshot of the report (the worker may still be writing it):

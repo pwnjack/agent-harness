@@ -21,7 +21,7 @@ cat > "$tmp/bin/git" <<'SH'
 for destination in "$@"; do :; done
 cp -R -- "$TEST_REPO" "$destination"
 SH
-chmod +x -- "$tmp"/bin/* || exit 1
+chmod -- +x "$tmp"/bin/* || exit 1
 export PATH="$tmp/bin:$PATH" TEST_REPO="$repo"
 fail=0
 ok() { printf 'ok   %s\n' "$1"; }

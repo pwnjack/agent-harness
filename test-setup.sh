@@ -8,7 +8,7 @@ unset HERDR_CONFIG_PATH HERDR_PANE_ID HERDR_SOCKET_PATH HARNESS_ROLE HARNESS_SID
 # An inherited insteadOf rule would rewrite the brain's remote.
 unset GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS
 export GIT_CONFIG_NOSYSTEM=1
-tmp=$(mktemp -d)
+tmp=$(mktemp -d) && tmp=$(cd -- "$tmp" && pwd -P) || exit 1   # macOS links /var to /private/var
 trap 'rm -rf -- "$tmp"' EXIT
 export HOME="$tmp/home" CLAUDE_CONFIG_DIR="$tmp/home/.claude" CODEX_HOME="$tmp/home/.codex"
 export XDG_STATE_HOME="$tmp/state" XDG_CONFIG_HOME="$tmp/config"
@@ -34,7 +34,7 @@ SH
 export TEST_SYSTEMCTL_LOG="$tmp/systemctl.log"
 : > "$TEST_SYSTEMCTL_LOG"
 printf '#!/usr/bin/env bash\nprintf "claude: current\\ncodex: current\\n"\n' > "$tmp/bin/herdr"
-chmod +x -- "$tmp"/bin/*
+chmod -- +x "$tmp"/bin/*
 export PATH="$tmp/bin:$PATH"
 
 # Setup configures the clone's hooks, so exercise a disposable clone too.
@@ -94,7 +94,7 @@ cat > "$CLAUDE_CONFIG_DIR/settings.json" <<'JSON'
   }
 }
 JSON
-chmod 640 -- "$CLAUDE_CONFIG_DIR/settings.json"
+chmod -- 640 "$CLAUDE_CONFIG_DIR/settings.json"
 cp -p -- "$CLAUDE_CONFIG_DIR/settings.json" "$tmp/mode-reference"
 setup
 if [ "$(readlink "$CLAUDE_CONFIG_DIR/CLAUDE.md")" = "$repo/claude/CLAUDE.global.md" ] \
@@ -226,7 +226,7 @@ for command in awk bash basename cat cmp date dirname git grep jq ln mkdir mktem
 done
 # rm may be a wrapper that looks up the real one on PATH.
 printf '#!%s\nPATH=%q exec rm "$@"\n' "$BASH" "$PATH" > "$tmp/no-claude/rm"
-chmod +x -- "$tmp/no-claude/rm"
+chmod -- +x "$tmp/no-claude/rm"
 export HOME="$tmp/without-claude" CLAUDE_CONFIG_DIR="$tmp/without-claude/config"
 export CODEX_HOME="$tmp/without-claude/codex"
 if PATH="$tmp/no-claude" bash -- "$repo/setup.sh" > "$tmp/output" 2>&1 \

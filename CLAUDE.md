@@ -39,7 +39,8 @@ associative arrays (`declare -A`, `local -A`), non-portable flags such as
 `sed -i`, `date -d`, `stat -c`, `find -printf`, `chmod --reference` and
 `basename -a`, and `\x` escapes in sed expressions
 (BSD sed reads them literally; quote an ANSI-C `$'\e'` instead).
-Pass paths that may start with `-` after `--`. Iterate over tracked files
+Pass paths that may start with `-` after `--`, which goes before the mode in
+`chmod -- +x` (BSD). Iterate over tracked files
 with `git ls-files -z` and `while IFS= read -r -d ''`.
 
 Tests must never touch the real HOME, `~/.claude`, `~/.codex`, `~/.config`

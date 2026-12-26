@@ -10,7 +10,7 @@ for command in systemctl uname gh ssh-add; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$tmp/bin/$command"
 done
 printf '#!/usr/bin/env bash\nprintf "claude: current\\ncodex: current\\n"\n' > "$tmp/bin/herdr"
-chmod +x -- "$tmp"/bin/*
+chmod -- +x "$tmp"/bin/*
 export PATH="$tmp/bin:$PATH"
 fail=0
 ok() { printf 'ok   %s\n' "$1"; }

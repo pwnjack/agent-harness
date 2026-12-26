@@ -72,7 +72,8 @@ send() {
   kill "$watcher" 2>/dev/null || true
 }
 if [ "${HARNESS_SIDEBAR_SYNC:-}" = 1 ]; then
-  send
+  # Bash 3.2 announces the killed watchdog on the shell's own stderr.
+  (send) </dev/null >/dev/null 2>&1
 else
   (send) </dev/null >/dev/null 2>&1 &
 fi
