@@ -34,7 +34,7 @@ pushed branch in a private clone, and CI runs it again.
 
 Scripts use `#!/usr/bin/env bash` and `set -euo pipefail`; tests use
 `set -uo pipefail`; the Agent-tool guard hook alone is POSIX `sh`. Target
-Bash 3.2 and jq; the delegate scripts also need `python3`. Avoid `mapfile`,
+Bash 3.2 and jq; the delegate scripts also need `python3` 3.11. Avoid `mapfile`,
 associative arrays (`declare -A`, `local -A`), non-portable flags such as
 `sed -i`, `date -d`, `stat -c`, `find -printf`, `chmod --reference` and
 `basename -a`, and `\x` escapes in sed expressions

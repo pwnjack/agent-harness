@@ -15,6 +15,9 @@ for command in systemctl uname gh; do
 done
 printf '#!/usr/bin/env bash\nprintf "claude: current\\ncodex: current\\n"\n' > "$tmp/bin/herdr" || exit 1
 printf '#!/usr/bin/env bash\nexit "${SSH_ADD_RESULT:-0}"\n' > "$tmp/bin/ssh-add" || exit 1
+# Stock macOS has no timeout.
+command -v timeout >/dev/null \
+  || printf '#!/usr/bin/env bash\nshift; exec "$@"\n' > "$tmp/bin/timeout" || exit 1
 chmod -- +x "$tmp"/bin/* || exit 1
 export PATH="$tmp/bin:$PATH"
 real_git=$(command -v git)

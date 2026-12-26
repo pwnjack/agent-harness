@@ -291,8 +291,9 @@ if [ -n "$kind" ]; then
   # The lock must die with this process, so nothing that outlives it may hold
   # fd 9: placement runs in one subshell that closes it first (every
   # substitution, pipeline and tool inside inherits it closed), and the start
-  # call below closes it for herdr.
-  herdr() { command herdr "$@" 9>&-; }
+  # call below closes it for herdr, in a subshell because Bash 3.2 saves a
+  # redirected fd where the child inherits it.
+  herdr() ( exec 9>&-; command herdr "$@" )
   place_lock
   pane=$(exec 9>&-; place; echo "$pane")
   [ -n "$pane" ] || { echo "NOSTART pane= report=$report elapsed=0s"; echo "pane split failed"; hint NOSTART; exit 7; }
