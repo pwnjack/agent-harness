@@ -48,7 +48,8 @@ usage() { echo "usage: $0 <codename>|inherit low|medium|high|xhigh | --is-expens
 alias=$1 effort=$2
 case "$alias" in
   --is-expensive) [ -n "$effort" ] || usage ;;
-  *[!a-z]*|'') usage ;;
+  # Not a-z: Bash 3.2 matches capitals in that range outside the C locale.
+  *[![:lower:]]*|'') usage ;;
   *) case "$effort" in low|medium|high|xhigh) ;; *)
        echo "effort must be low|medium|high|xhigh (got '${effort}'); ultra is forbidden" >&2; exit 2 ;;
      esac ;;

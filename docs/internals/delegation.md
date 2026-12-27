@@ -118,4 +118,5 @@ alone.
   frees the lock at once. After `DELEGATE_LOCK_WAIT` seconds (default 90) the
   launch goes ahead without it and prints a note; with no `flock` on PATH it
   goes ahead silently. `--wait` and `--resume` never lock. `flock` is
-  util-linux, so this is Linux only, like the rest of `pane.sh`.
+  util-linux: macOS has none, so launches started together there may split
+  the same pane.

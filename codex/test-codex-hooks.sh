@@ -17,7 +17,7 @@ for arg in "\$@"; do line="\$line|\$arg"; done
 printf '%s\n' "\$line" >> '$tmp/calls'
 printf 'claude: current\ncodex: current\n'
 STUB
-chmod +x -- "$tmp"/bin/*
+chmod -- +x "$tmp"/bin/*
 export PATH="$tmp/bin:$PATH"
 unset HERDR_CONFIG_PATH HERDR_PANE_ID HERDR_SOCKET_PATH HARNESS_ROLE HARNESS_SIDEBAR_SYNC
 export GIT_CEILING_DIRECTORIES="$tmp"

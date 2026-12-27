@@ -12,7 +12,7 @@ for command in systemctl uname gh ssh-add; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$tmp/bin/$command" || exit 1
 done
 printf '#!/usr/bin/env bash\nprintf "claude: current\\ncodex: current\\n"\n' > "$tmp/bin/herdr" || exit 1
-chmod +x -- "$tmp"/bin/* || exit 1
+chmod -- +x "$tmp"/bin/* || exit 1
 export PATH="$tmp/bin:$PATH"
 
 fail=0
@@ -45,7 +45,7 @@ else
   exec "$TEST_REAL_JQ" "$@"
 fi
 SH
-chmod +x -- "$tmp/bin/jq" || exit 1
+chmod -- +x "$tmp/bin/jq" || exit 1
 
 fixture
 audit
@@ -289,12 +289,12 @@ else no 'patterns file without final newline: last rule is scanned'; fi
 for unreadable in note.md MEMORY.md; do
   if [ "$(id -u)" = 0 ]; then ok "skip: root can read an unreadable $unreadable"; continue; fi
   fixture
-  chmod 000 -- "$memory/$unreadable"
+  chmod -- 000 "$memory/$unreadable"
   printf 'sk-abcdefghijklmnopqrstuvwxyz012345\n' > "$memory/z.md"
   mkdir -p -- "$projects/-zz-later/memory"
   printf 'sk-abcdefghijklmnopqrstuvwxyz012345\n' > "$projects/-zz-later/memory/other.md"
   audit
-  chmod 600 -- "$memory/$unreadable"
+  chmod -- 600 "$memory/$unreadable"
   if [ "$result" -eq 1 ] \
      && grep -Fqx -- "ERROR -home-u-proj/memory/$unreadable: cannot read file" "$tmp/output" \
      && grep -Fqx -- 'ERROR -home-u-proj/memory/z.md: secret (openai)' "$tmp/output" \
@@ -314,7 +314,7 @@ for arg in "$@"; do
 done
 exec "$TEST_REAL_GREP" "$@"
 SH
-chmod +x -- "$tmp/bin/grep" || exit 1
+chmod -- +x "$tmp/bin/grep" || exit 1
 printf 'sk-abcdefghijklmnopqrstuvwxyz012345\n' > "$memory/z.md"
 audit
 if [ "$result" -eq 1 ] \

@@ -17,7 +17,7 @@ printf '%s\n' "\$line" >> '$tmp/calls'
 if [ "\${HERDR_STUB_HANG:-}" = 1 ]; then exec sleep 30; fi
 printf 'claude: current\ncodex: current\n'
 EOF
-chmod +x -- "$tmp"/bin/*
+chmod -- +x "$tmp"/bin/*
 ln -s -- "$(command -v jq)" "$tmp/nobin/jq"
 export PATH="$tmp/bin:$PATH"
 unset HERDR_CONFIG_PATH HERDR_PANE_ID HERDR_SOCKET_PATH HARNESS_ROLE HARNESS_SIDEBAR_SYNC HERDR_STUB_HANG

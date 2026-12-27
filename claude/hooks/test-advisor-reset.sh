@@ -12,7 +12,7 @@ for command in systemctl uname gh ssh-add; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$tmp/bin/$command"
 done
 printf '#!/usr/bin/env bash\nprintf "claude: current\\ncodex: current\\n"\n' > "$tmp/bin/herdr"
-chmod +x -- "$tmp"/bin/*
+chmod -- +x "$tmp"/bin/*
 export PATH="$tmp/bin:$PATH"
 unset HARNESS_LEAF
 fail=0
@@ -24,7 +24,7 @@ cmd='sh ~/.claude/harness/claude/hooks/advisor-reset.sh'
 silent_success() { local out; out=$("$@" 2>&1) && [ -z "$out" ]; }
 
 printf '{"advisorModel":"sonnet","model":"opus","env":{"KEEP":"yes"}}\n' > "$target"
-chmod 640 -- "$target"
+chmod -- 640 "$target"
 cp -p -- "$target" "$tmp/before.json"
 ln -- "$target" "$tmp/original-inode"
 mode=$(ls -ld -- "$target"); mode=${mode%% *}
@@ -43,7 +43,7 @@ else no 'settings replaced atomically; original inode still has complete setting
 mkdir -p -- "$tmp/fail-bin"
 for command in cp mv; do
   printf '#!/usr/bin/env bash\nexit 1\n' > "$tmp/fail-bin/$command"
-  chmod +x -- "$tmp/fail-bin/$command"
+  chmod -- +x "$tmp/fail-bin/$command"
   cp -- "$tmp/before.json" "$target"
   if silent_success env PATH="$tmp/fail-bin:$PATH" sh "$hook" \
      && cmp -s -- "$tmp/before.json" "$target"; then

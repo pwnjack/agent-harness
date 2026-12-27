@@ -15,7 +15,10 @@ for command in systemctl uname gh; do
 done
 printf '#!/usr/bin/env bash\nprintf "claude: current\\ncodex: current\\n"\n' > "$tmp/bin/herdr" || exit 1
 printf '#!/usr/bin/env bash\nexit "${SSH_ADD_RESULT:-0}"\n' > "$tmp/bin/ssh-add" || exit 1
-chmod +x -- "$tmp"/bin/* || exit 1
+# Stock macOS has no timeout.
+command -v timeout >/dev/null \
+  || printf '#!/usr/bin/env bash\nshift; exec "$@"\n' > "$tmp/bin/timeout" || exit 1
+chmod -- +x "$tmp"/bin/* || exit 1
 export PATH="$tmp/bin:$PATH"
 real_git=$(command -v git)
 export TEST_REAL_GIT="$real_git"
@@ -35,7 +38,7 @@ if [ "$1" = read-tree ] && [ -z "${GIT_INDEX_FILE:-}" ] \
 fi
 exec "$TEST_REAL_GIT" "$@"
 SH
-chmod +x -- "$tmp/bin/git" || exit 1
+chmod -- +x "$tmp/bin/git" || exit 1
 real_cp=$(command -v cp)
 export TEST_REAL_CP="$real_cp"
 cat > "$tmp/bin/cp" <<'SH'
@@ -43,7 +46,7 @@ cat > "$tmp/bin/cp" <<'SH'
 if [ "${TEST_FAIL_COPY:-0}" = 1 ]; then echo 'fixture: copy failed' >&2; exit 1; fi
 exec "$TEST_REAL_CP" "$@"
 SH
-chmod +x -- "$tmp/bin/cp" || exit 1
+chmod -- +x "$tmp/bin/cp" || exit 1
 fail=0
 number=0
 ok() { printf 'ok   %s\n' "$1"; }
@@ -186,10 +189,10 @@ for failure in read-only copy; do
   printf 'Updated memory.\n' >> "$memory/note.md"
   printf '%s\n' '!/*/secret.txt' >> "$projects/.gitignore"
   cp -- "$projects/.gitignore" "$case_dir/loosened-ignore"
-  if [ "$failure" = read-only ]; then chmod a-w -- "$projects"
+  if [ "$failure" = read-only ]; then chmod -- a-w "$projects"
   else export TEST_FAIL_COPY=1; fi
   run
-  chmod u+w -- "$projects"
+  chmod -- u+w "$projects"
   export TEST_FAIL_COPY=0
   if [ "$result" -eq 1 ] && [ -n "$before" ] && [ "$(head_oid)" = "$before" ] \
      && [ "$(count)" = 1 ] && cmp -s -- "$projects/.gitignore" "$case_dir/loosened-ignore" \
@@ -488,7 +491,7 @@ git -C "$projects" config commit.gpgsign true
 git -C "$projects" config gpg.program "$case_dir/nonexistent-gpg"
 mkdir -p -- "$case_dir/hooks"
 printf '#!/usr/bin/env bash\nexit 1\n' > "$case_dir/hooks/pre-commit"
-chmod +x -- "$case_dir/hooks/pre-commit"
+chmod -- +x "$case_dir/hooks/pre-commit"
 git -C "$projects" config core.hooksPath "$case_dir/hooks"
 run
 if [ "$result" -eq 0 ] && [ "$(count)" = 1 ] && [ "$(head_oid)" = "$(remote_oid)" ]; then

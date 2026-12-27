@@ -48,7 +48,7 @@ echo '{not json' > "$tmp/broken.json"
 expect() {
   local out rc
   out=$(CODEX_MODELS_CACHE="$tmp/$1.json" "$here/codex-model.sh" "$2" "$3" 2>/dev/null); rc=$?
-  out=$(paste -sd' ' <<<"$out")
+  out=$(paste -sd' ' - <<<"$out")
   if [ "$rc" = "$4" ] && [ "$out" = "$5" ]; then echo "ok   $1 $2 $3"
   else echo "FAIL $1 $2 $3: exit $rc want $4, out '$out' want '$5'"; fail=1; fi
 }
@@ -78,7 +78,7 @@ expect arr   sol      low    3 ""
 expect broken sol     low    3 ""
 expect missing sol    low    3 ""
 mkdir -p "$tmp/codex-home" && cp "$tmp/real.json" "$tmp/codex-home/models_cache.json"
-out=$(CODEX_HOME=$tmp/codex-home HOME=$tmp/no-such-home "$here/codex-model.sh" sol medium 2>/dev/null | paste -sd' ')
+out=$(CODEX_HOME=$tmp/codex-home HOME=$tmp/no-such-home "$here/codex-model.sh" sol medium 2>/dev/null | paste -sd' ' -)
 if [ "$out" = "gen9-sol medium" ]; then echo "ok   catalogue read from CODEX_HOME"
 else echo "FAIL catalogue read from CODEX_HOME: out '$out'"; fail=1; fi
 
@@ -481,21 +481,23 @@ recorded "role on every tab" "$d" tabcreate "tab create --workspace wD --label c
 # "race" has the stub list the agents started so far and take a moment to
 # start one, so a launch that counts the column before the previous one has
 # started sees it empty.
-st=$tmp/state-race; mkdir -p "$st" "$tmp/handoff-race"
-for t in lk1 lk2 lk3; do
-  env SCEN=race STATE="$st" PATH="$tmp/bin:$PATH" HERDR_ENV=1 HERDR_PANE_ID=p0 HERDR_TAB_ID=t0 HERDR_WORKSPACE_ID=wD \
-    DELEGATE_HANDOFF_DIR="$tmp/handoff-race" CODEX_MODELS_CACHE="$tmp/real.json" CODEX_CONFIG="$tmp/config-ok.toml" \
-    DELEGATE_POLL=0.01 DELEGATE_LAND=0 "$here/pane.sh" codex sol medium impl "$t" "$b" >/dev/null 2>&1 &
-done
-wait
-rid=$(awk '$2 == "p0" && $3 == "right" { print $4 }' "$st/placements" 2>/dev/null)
-if [ "$(wc -l < "$st/placements" 2>/dev/null)" -eq 3 ] && [ "$(grep -c '^split p0 ' "$st/placements")" -eq 1 ] \
-   && [ -n "$rid" ] && [ "$(grep -c "^split $rid down " "$st/placements")" -eq 1 ] \
-   && [ "$(grep -c '^tab crew$' "$st/placements")" -eq 1 ]
-then echo "ok   lock: simultaneous launches stack in order"
-else echo "FAIL lock: simultaneous launches placed as: $(paste -sd'|' "$st/placements" 2>/dev/null)"; fail=1; fi
-if flock -n "$tmp/handoff-race/.place.lock" true
-then echo "ok   lock: three simultaneous launches leave no lock held"; else echo "FAIL lock: held after simultaneous launches"; fail=1; fi
+if command -v flock >/dev/null; then
+  st=$tmp/state-race; mkdir -p "$st" "$tmp/handoff-race"
+  for t in lk1 lk2 lk3; do
+    env SCEN=race STATE="$st" PATH="$tmp/bin:$PATH" HERDR_ENV=1 HERDR_PANE_ID=p0 HERDR_TAB_ID=t0 HERDR_WORKSPACE_ID=wD \
+      DELEGATE_HANDOFF_DIR="$tmp/handoff-race" CODEX_MODELS_CACHE="$tmp/real.json" CODEX_CONFIG="$tmp/config-ok.toml" \
+      DELEGATE_POLL=0.01 DELEGATE_LAND=0 "$here/pane.sh" codex sol medium impl "$t" "$b" >/dev/null 2>&1 &
+  done
+  wait
+  rid=$(awk '$2 == "p0" && $3 == "right" { print $4 }' "$st/placements" 2>/dev/null)
+  if [ "$(wc -l < "$st/placements" 2>/dev/null)" -eq 3 ] && [ "$(grep -c '^split p0 ' "$st/placements")" -eq 1 ] \
+     && [ -n "$rid" ] && [ "$(grep -c "^split $rid down " "$st/placements")" -eq 1 ] \
+     && [ "$(grep -c '^tab crew$' "$st/placements")" -eq 1 ]
+  then echo "ok   lock: simultaneous launches stack in order"
+  else echo "FAIL lock: simultaneous launches placed as: $(paste -sd'|' "$st/placements" 2>/dev/null)"; fail=1; fi
+  if flock -n "$tmp/handoff-race/.place.lock" true
+  then echo "ok   lock: three simultaneous launches leave no lock held"; else echo "FAIL lock: held after simultaneous launches"; fail=1; fi
+else echo "ok   skip: flock unavailable, simultaneous launches"; fi
 
 lockfile=$tmp/handoff/.place.lock
 mkdir -p "$tmp/handoff"
@@ -513,24 +515,27 @@ lockhold() {
   for _ in $(seq 400); do [ -e "$tmp/held" ] && return; sleep 0.05; done
   echo "FAIL lock: test holder never took the lock"; fail=1
 }
-# lockfree: whether the lock can be taken at once
-lockfree() { flock -n "$lockfile" true; }
+# lockfree: whether the lock can be taken at once; always, where no flock exists
+lockfree() { ! command -v flock >/dev/null || flock -n "$lockfile" true; }
+lockok() { if command -v flock >/dev/null; then echo "ok   $1"; else echo "ok   skip: flock unavailable, $1"; fi; }
 
-# A holder killed without releasing: the kernel frees the lock at once.
-lockhold; kill "$holder"; wait "$holder" 2>/dev/null
-t0=$SECONDS; out=$(DELEGATE_LOCK_WAIT=30 lockrun lockkilled)
-if [ "${out%% *}" = REPORT ] && [ $(( SECONDS - t0 )) -lt 10 ] && ! grep -q 'placement lock' <<<"$out"
-then echo "ok   lock: a lock held by a killed process is free at once"; else echo "FAIL lock: killed holder delayed the launch (${out%% *}, $(( SECONDS - t0 ))s)"; fail=1; fi
+if command -v flock >/dev/null; then
+  # A holder killed without releasing: the kernel frees the lock at once.
+  lockhold; kill "$holder"; wait "$holder" 2>/dev/null
+  t0=$SECONDS; out=$(DELEGATE_LOCK_WAIT=30 lockrun lockkilled)
+  if [ "${out%% *}" = REPORT ] && [ $(( SECONDS - t0 )) -lt 10 ] && ! grep -q 'placement lock' <<<"$out"
+  then echo "ok   lock: a lock held by a killed process is free at once"; else echo "FAIL lock: killed holder delayed the launch (${out%% *}, $(( SECONDS - t0 ))s)"; fail=1; fi
 
-# A live holder that never lets go: the launch waits DELEGATE_LOCK_WAIT, then
-# goes ahead without the lock and says so.
-lockhold
-t0=$SECONDS; out=$(DELEGATE_LOCK_WAIT=1 lockrun locknote)
-if [ "${out%% *}" = REPORT ] && [ $(( SECONDS - t0 )) -ge 1 ] && [ $(( SECONDS - t0 )) -lt 10 ] \
-   && grep -q '^placement lock not free after 1s; launched without it$' <<<"$out" && ! lockfree
-then echo "ok   lock: a lock that never frees times out and the launch proceeds"
-else echo "FAIL lock: timeout (${out%% *}, waited $(( SECONDS - t0 ))s, output: $(tail -n +2 <<<"$out" | head -n 2 | paste -sd'|' -))"; fail=1; fi
-kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null
+  # A live holder that never lets go: the launch waits DELEGATE_LOCK_WAIT, then
+  # goes ahead without the lock and says so.
+  lockhold
+  t0=$SECONDS; out=$(DELEGATE_LOCK_WAIT=1 lockrun locknote)
+  if [ "${out%% *}" = REPORT ] && [ $(( SECONDS - t0 )) -ge 1 ] && [ $(( SECONDS - t0 )) -lt 10 ] \
+     && grep -q '^placement lock not free after 1s; launched without it$' <<<"$out" && ! lockfree
+  then echo "ok   lock: a lock that never frees times out and the launch proceeds"
+  else echo "FAIL lock: timeout (${out%% *}, waited $(( SECONDS - t0 ))s, output: $(tail -n +2 <<<"$out" | head -n 2 | paste -sd'|' -))"; fail=1; fi
+  kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null
+else echo "ok   skip: flock unavailable, held locks"; fi
 
 # Without flock on PATH the launch proceeds, silently.
 farm=$tmp/noflock; mkdir -p "$farm"
@@ -541,11 +546,11 @@ then echo "ok   lock: no flock on PATH: the launch proceeds"; else echo "FAIL lo
 
 # Released on every path: the next launch could take the lock at once.
 verdict lockfree 0 REPORT yes
-lockfree && echo "ok   lock: released after launch" || { echo "FAIL lock: still held after a launch"; fail=1; }
+lockfree && lockok "lock: released after launch" || { echo "FAIL lock: still held after a launch"; fail=1; }
 LAND=0 verdict nostart 7 NOSTART no
-lockfree && echo "ok   lock: released after a NOSTART launch" || { echo "FAIL lock: still held after NOSTART"; fail=1; }
+lockfree && lockok "lock: released after a NOSTART launch" || { echo "FAIL lock: still held after NOSTART"; fail=1; }
 verdict startfail 7 NOSTART yes
-lockfree && echo "ok   lock: released after a failed start" || { echo "FAIL lock: still held after a failed start"; fail=1; }
+lockfree && lockok "lock: released after a failed start" || { echo "FAIL lock: still held after a failed start"; fail=1; }
 # Killed while a placement read blocks: no process of the placement (its
 # substitutions, jq, grep) may be left holding the lock.
 mkdir -p "$tmp/state-lockblock"; rm -f "$tmp/state-lockblock/blocked"
@@ -554,13 +559,13 @@ env SCEN=lockblock STATE="$tmp/state-lockblock" PATH="$tmp/bin:$PATH" HERDR_ENV=
   "$here/pane.sh" codex sol medium impl t-lockblock "$b" >/dev/null 2>&1 & launcher=$!
 for _ in $(seq 100); do [ -s "$tmp/state-lockblock/blocked" ] && break; sleep 0.05; done
 kill -9 "$launcher" 2>/dev/null; wait "$launcher" 2>/dev/null
-if lockfree; then echo "ok   lock: a launch killed mid-placement leaves no process holding the lock"
+if lockfree; then lockok "lock: a launch killed mid-placement leaves no process holding the lock"
 else echo "FAIL lock: lock still held after the launcher was killed during a blocked placement read"; fail=1; fi
 kill "$(cat "$tmp/state-lockblock/blocked" 2>/dev/null)" 2>/dev/null; wait 2>/dev/null
 
 # A child the started agent leaves behind must not keep the lock.
 out=$(lockrun lockchild)
-lockfree && echo "ok   lock: a long-lived child of agent start does not keep the lock" || { echo "FAIL lock: held by a child of agent start (${out%% *})"; fail=1; }
+lockfree && lockok "lock: a long-lived child of agent start does not keep the lock" || { echo "FAIL lock: held by a child of agent start (${out%% *})"; fail=1; }
 verdict hooks       0 REPORT   yes    # hook-review Escape and resend
 if [ "$(cat "$tmp/state-hooks/keys" 2>/dev/null)" = esc ] && [ "$(cat "$tmp/state-hooks/prompts")" = 2 ]
 then echo "ok   pane hooks: one escape, one resend"; else echo "FAIL pane hooks: escape/resend not as expected"; fail=1; fi
