@@ -22,10 +22,10 @@ in this conversation.
 
 A branch off the integration branch (`main` unless the project names
 another); a worktree only when another session shares the checkout or tasks
-run in parallel (each worker gets its own). A repository with no commits gets
-an empty first one on the integration branch, as the base to review against.
-Running this skill is the user's yes to commit there; nothing is pushed or
-merged unasked.
+run in parallel (each worker gets its own). Running this skill is the user's
+yes to commit there; nothing is pushed or merged unasked. A repository with no
+commits gets an empty first one on the integration branch, as the base to
+review against.
 
 ## 2. Each task, in order
 

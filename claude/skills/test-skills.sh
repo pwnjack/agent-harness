@@ -102,6 +102,8 @@ check "design: the approval says a yes covers the plan and the build" \
   says "$here/design/SKILL.md" 'Ask for approval or changes, saying that a yes covers the plan and the build.'
 check "design: a cloud session shows the spec it asks approval for" \
   says "$here/design/SKILL.md" 'In a cloud session, attach it: the user cannot open files there.'
+check "write-plan: a cloud session shows the plan it asks approval for" \
+  says "$here/write-plan/SKILL.md" 'In a cloud session, attach it.'
 check "build: a repository with no commits gets a base before the branch" \
   says "$here/build/SKILL.md" 'A repository with no commits gets an empty first one on the integration branch, as the base to review against.'
 check "write-plan: stops at a plan-only request; else an approved spec covers its plan, except risk or growth" \
