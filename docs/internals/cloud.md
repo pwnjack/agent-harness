@@ -23,6 +23,10 @@ change arrives when the cache expires or the script is edited.
 Install the project's own toolchain in the same script. Keys go in the
 environment's network secrets, never in the script or its variables.
 
+The cache keeps files, not running processes. A project that needs Docker says
+in its `CLAUDE.md` to start `dockerd` in the background when `docker info`
+fails.
+
 ## What reaches a cloud session
 
 | Part | In the cloud |
@@ -49,7 +53,9 @@ instructions and fill in the brackets:
 
 ```text
 Before anything else, read ~/.claude/CLAUDE.md and follow it as my personal
-instructions.
+instructions. If that file does not exist (as in the main project chat), read
+https://raw.githubusercontent.com/pwnjack/agent-harness/main/claude/CLAUDE.global.md
+instead and follow it the same way.
 
 Goal: [the outcome this project exists for, with a number if there is one].
 Repositories: [owner/repo]. Branch from [main].
