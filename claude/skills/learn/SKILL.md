@@ -31,10 +31,10 @@ worker or a worktree session reports the lesson instead.
    - Harness (global instructions, skills, hooks, scripts, docs): propose
      the diff. On the user's yes, make it in a worktree of the harness
      repository, run the `review` skill there, and merge into the live
-     checkout only after it. Tighten or delete a line before adding one; an
-     addition says what it replaces or why nothing can go. Harness text
-     describes what exists and how to use it; decisions, lessons and
-     history stay in memory.
+     checkout only after it. In a cloud session that checkout is thrown
+     away: open a pull request on the harness repository instead, or report
+     the diff if you cannot. An addition says what it replaces or why
+     nothing can go.
 6. **Retire.** When a lesson lands in a check, doc, skill or instruction,
    delete the memory that held it and its index line. A memory the audit
    reports as citing a missing path is updated or deleted.
