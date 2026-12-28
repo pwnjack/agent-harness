@@ -100,6 +100,12 @@ check "write-plan: sends a three-line scope to build" \
   says "$here/write-plan/SKILL.md" 'A scope that fits in three lines, or steps the user approved, needs no plan: the `build` skill.'
 check "design: the approval says a yes covers the plan and the build" \
   says "$here/design/SKILL.md" 'Ask for approval or changes, saying that a yes covers the plan and the build.'
+check "design: a cloud session shows the spec it asks approval for" \
+  says "$here/design/SKILL.md" 'In a cloud session, attach it: the user cannot open files there.'
+check "write-plan: a cloud session shows the plan it asks approval for" \
+  says "$here/write-plan/SKILL.md" 'In a cloud session, attach it.'
+check "build: a repository with no commits gets a base before the branch" \
+  says "$here/build/SKILL.md" 'A repository with no commits gets an empty first one on the integration branch, as the base to review against.'
 check "write-plan: stops at a plan-only request; else an approved spec covers its plan, except risk or growth" \
   says "$here/write-plan/SKILL.md" 'Asked for the plan alone: stop here. An approved spec covers its plan: go on. The user approves first when there is no spec, a task is Risky, or the scope outgrew the spec.'
 check "build: acceptance runs through the project's verify skill" \

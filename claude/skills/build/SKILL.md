@@ -22,15 +22,16 @@ in this conversation.
 
 A branch off the integration branch (`main` unless the project names
 another); a worktree only when another session shares the checkout or tasks
-run in parallel (each worker gets its own). Running this skill is the user's yes to commit there;
-nothing is pushed or merged unasked.
+run in parallel (each worker gets its own). Running this skill is the user's
+yes to commit there; nothing is pushed or merged unasked. A repository with no
+commits gets an empty first one on the integration branch, as the base to
+review against.
 
 ## 2. Each task, in order
 
 1. **Do it** yourself, or hand it off with the `delegate` skill when that
    pays: a self-contained task in a fresh context, or tasks the plan marks
-   independent, run in parallel and merged in plan order. The brief names
-   the plan file and task number (or the approved step and its check).
+   independent, run in parallel and merged in plan order.
 2. **Check it**: its Check passes, and the diff does the whole task and
    nothing else.
 3. **Commit it**, chained to the check, one commit per task in the
@@ -41,9 +42,8 @@ failure you cannot fix, or an approval (push, merge, an expensive model).
 
 When the plan turns out wrong (a missing place, a Check that cannot pass),
 or you would build a detail differently, stop and fix the plan with the
-user. A mechanical slip that changes nothing
-agreed (a wrong file path) you fix in the plan yourself, run the task's Check
-and report it. Never improvise past it.
+user. A mechanical slip that changes nothing agreed (a wrong file path) you
+fix in the plan yourself, run the task's Check and report it.
 
 ## 3. The whole change
 
