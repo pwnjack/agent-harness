@@ -5,11 +5,10 @@ description: Turn an idea into an approved spec - brainstorm it, grill the user 
 
 # Design
 
-From an idea to a spec the user approved; nothing is implemented here. The
-spec is `docs/specs/<slug>.md` unless the project names another place; the
-plan is appended to it later. A change that is already decided needs no
-spec: it starts at the `write-plan` skill, or at `build` when its scope fits
-in three lines.
+From an idea to a spec the user approved; nothing is built here. The spec
+is `docs/specs/<slug>.md` unless the project names another place. A change
+that is already decided needs no spec: it starts at the `write-plan` skill, or
+at `build` when its scope fits in three lines.
 
 ## 1. Brainstorm
 
@@ -31,8 +30,8 @@ open in the spec.
 
 ## 3. Spec
 
-Each part short but checkable, for implementers and reviewers with none of
-this conversation; an empty one says "none".
+Each part short but checkable, for readers without this conversation; empty
+ones say "none".
 
 1. **Goal.** What must be true when done, and for whom.
 2. **Out of scope.** Every feature, option and flexibility skipped, by name.
@@ -47,4 +46,5 @@ this conversation; an empty one says "none".
 ## 4. Approval
 
 Ask for approval or changes, saying that a yes covers the plan and the build.
+In a cloud session, attach it: the user cannot open files there.
 Commit it only if the project tracks its specs. Next: the `write-plan` skill.
