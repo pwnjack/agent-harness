@@ -99,7 +99,7 @@ holds in every project goes to the harness, and a memory whose lesson moved
 into a check or a skill is deleted. It runs only in the main checkout's
 orchestrator; workers and worktree sessions report lessons instead. Harness
 changes are diff proposals that need the user's yes, then the `review` skill
-in a worktree before merging.
+in a worktree before merging, or a pull request from a cloud session.
 
 `audit.sh --here` derives the project key from the first entry in
 `git worktree list --porcelain`, so subdirectories and linked worktrees use

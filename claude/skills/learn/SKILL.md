@@ -28,13 +28,12 @@ worker or a worktree session reports the lesson instead.
      duplicate.
    - Project files (tests, docs, `CLAUDE.md`): propose inside the task; the
      project's normal review applies.
-   - Harness (global instructions, skills, hooks, scripts, docs): propose
-     the diff. On the user's yes, make it in a worktree of the harness
-     repository, run the `review` skill there, and merge into the live
-     checkout only after it. Tighten or delete a line before adding one; an
-     addition says what it replaces or why nothing can go. Harness text
-     describes what exists and how to use it; decisions, lessons and
-     history stay in memory.
+   - Harness (global instructions, skills, hooks, scripts, docs): read
+     `~/.claude/harness/CLAUDE.md`, then propose the diff. On the user's
+     yes, make it in a worktree of the harness repository, run the
+     `review` skill there, and merge into the live checkout only after it.
+     In a cloud session that checkout is thrown away: open a pull request on
+     the harness repository instead, or report the diff if you cannot.
 6. **Retire.** When a lesson lands in a check, doc, skill or instruction,
    delete the memory that held it and its index line. A memory the audit
    reports as citing a missing path is updated or deleted.

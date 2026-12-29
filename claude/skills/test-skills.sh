@@ -187,6 +187,10 @@ check "wrap-up: never pkill -f, and only this session's items" \
   _ "$here/wrap-up/SKILL.md"
 check "wrap-up: inventories background commands with servers" \
   says "$here/wrap-up/SKILL.md" '| Servers, stacks, background commands | the session'\''s task handles; `ps -axo pid,etime,command`, its own PIDs only |'
+check "learn: a harness proposal follows the harness repository's own rules" \
+  says "$here/learn/SKILL.md" 'read `~/.claude/harness/CLAUDE.md`, then propose the diff.'
+check "learn: a cloud session proposes a harness change as a pull request" \
+  says "$here/learn/SKILL.md" 'In a cloud session that checkout is thrown away: open a pull request on the harness repository instead, or report the diff if you cannot.'
 check "wrap-up: stops a background task by its own handle" \
   says "$here/wrap-up/SKILL.md" 'Processes: a task handle'\''s own stop, the stack'\''s stop command, or `kill <pid>` in its own call.'
 check "wrap-up: confirms nothing the session started is left" \
