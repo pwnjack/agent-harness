@@ -23,7 +23,7 @@ Take the first option that fully works:
 2. Already in this codebase (a helper, component, service, pattern)? Use it
    the way the surrounding code does.
 3. Standard library or a platform feature? Use it, unless the project has its
-   own. A house component beats a native widget.
+   own.
 4. An installed dependency? Use it. Never add a dependency for a few lines.
 5. Can it be one line a reader gets at a glance? One line.
 6. Otherwise: the minimum code that works.
@@ -46,9 +46,10 @@ Take the first option that fully works:
 - A shortcut with a known limit gets a code comment in this form:
   `shortcut: <the limit>, <when to upgrade>`.
 
-Never cut: validation at trust boundaries, error handling that prevents data
-loss, security, accessibility, the calibration real hardware needs, anything
-the user asked for.
+Never cut: validation at trust boundaries (also the types and values in a
+file read back), error handling that prevents data loss, security,
+accessibility, the calibration real hardware needs, anything the user asked
+for.
 
 ## Leaf workers
 
