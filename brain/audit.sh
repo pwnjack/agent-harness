@@ -2,17 +2,19 @@
 # Check memory index links, secret-shaped text, file sizes and cited home
 # paths, read-only.
 #   audit.sh <projects-dir> [project-key...]
-#   audit.sh --here    this checkout's memory; silent without a brain or memory
+#   audit.sh --here    this checkout's memory; says so when there is none
 set -euo pipefail
 export LC_ALL=C
 
 if [ "${1:-}" = --here ]; then
-  [ -d "${XDG_STATE_HOME:-$HOME/.local/state}/agent-brain.git" ] || exit 0
+  [ -d "${XDG_STATE_HOME:-$HOME/.local/state}/agent-brain.git" ] ||
+    { printf 'NOTE nothing audited: no brain on this machine\n'; exit 0; }
   # Subdirectories and linked worktrees share the main checkout's memory.
   root=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p') || root=
   [ -n "$root" ] || root=$(pwd -P)
   set -- "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" "$(printf '%s' "$root" | tr -c '[:alnum:]' '-')"
-  [ -d "$1/$2/memory" ] || exit 0
+  [ -d "$1/$2/memory" ] ||
+    { printf 'NOTE nothing audited: no %s/memory\n' "$2"; exit 0; }
 fi
 if [ "$#" -lt 1 ]; then
   printf 'usage: audit.sh <projects-dir> [project-key...] | --here\n' >&2
