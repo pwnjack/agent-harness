@@ -334,7 +334,8 @@ if [ "$result" -eq 0 ] && exact 'WARN -home-u-proj/memory/note.md: cites missing
 else no 'cited home path: missing one warned; existing ones, commands and globs ignored'; fi
 
 # --here: the main checkout's memory from a subdirectory or a linked worktree,
-# the physical directory outside Git, and silence without a brain or a memory.
+# the physical directory outside Git, and a note, never the silence of a clean
+# audit, without a brain or a memory.
 here_audit() { # directory
   result=0
   (cd -- "$1" && bash "$here/audit.sh" --here) > "$tmp/output" 2>&1 || result=$?
@@ -370,8 +371,8 @@ rm -rf -- "$projects"
 mkdir -p -- "$projects/$key/memory"
 printf 'unlisted\n' > "$projects/$key/memory/stray.md"
 here_audit "$root/sub/dir"
-if [ "$result" -eq 0 ] && [ ! -s "$tmp/output" ]; then ok '--here: silent without a brain'
-else no '--here: silent without a brain'; fi
+if [ "$result" -eq 0 ] && exact 'NOTE nothing audited: no brain on this machine'; then ok '--here: says there is no brain'
+else no '--here: says there is no brain'; fi
 mkdir -p -- "$XDG_STATE_HOME/agent-brain.git"
 for dir in "$root/sub/dir" "$work/linked"; do
   here_audit "$dir"
@@ -380,8 +381,8 @@ for dir in "$root/sub/dir" "$work/linked"; do
   else no "--here: audits the main checkout's memory from ${dir#"$work/"}"; fi
 done
 here_audit "$work/plain"
-if [ "$result" -eq 0 ] && [ ! -s "$tmp/output" ]; then ok '--here: silent without a memory directory'
-else no '--here: silent without a memory directory'; fi
+if [ "$result" -eq 0 ] && exact "NOTE nothing audited: no $plain/memory"; then ok '--here: says there is no memory directory'
+else no '--here: says there is no memory directory'; fi
 mkdir -p -- "$projects/$plain/memory"
 printf 'unlisted\n' > "$projects/$plain/memory/stray.md"
 here_audit "$work/plain"

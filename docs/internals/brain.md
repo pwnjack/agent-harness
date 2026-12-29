@@ -66,8 +66,9 @@ journalctl --user -u brain-commit
   last ten lines of Git's output and retries next run.
 
 `brain/audit.sh <projects-dir> [project-key...]` is read-only;
-`brain/audit.sh --here` audits the memory of the checkout it runs in and is
-silent when the brain git directory or that memory is absent. It reports
+`brain/audit.sh --here` audits the memory of the checkout it runs in and,
+when the brain git directory or that memory is absent, prints one
+`NOTE nothing audited` line and exits 0. The audit reports
 memories absent from `MEMORY.md`, index links to missing files and secret
 patterns by name, including symlinked Markdown files and nested `MEMORY.md`
 files. Only relative file links count as memory entries; repeated links are
