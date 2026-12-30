@@ -163,6 +163,12 @@ else no 'fresh: dry run leaves home absent'; fi
 setup
 if [ "$(readlink "$HOME/.claude/harness")" = "$repo" ]; then ok 'fresh: ~/.claude/harness points at the clone'
 else no 'fresh: ~/.claude/harness points at the clone'; fi
+# The path the instructions name; setup must not link it to itself.
+if bash -- "$HOME/.claude/harness/setup.sh" > "$tmp/output" 2>&1 \
+   && [ "$(readlink "$HOME/.claude/harness")" = "$repo" ] \
+   && [ "$(readlink "$CLAUDE_CONFIG_DIR/skills/learn")" = "$repo/claude/skills/learn" ]; then
+  ok 'fresh: setup run through ~/.claude/harness keeps the links'
+else no 'fresh: setup run through ~/.claude/harness keeps the links'; cat -- "$tmp/output"; fi
 
 # The Herdr sidebar layout and the Codex hooks reach their live files.
 export HOME="$tmp/sidebar" CLAUDE_CONFIG_DIR="$tmp/sidebar/.claude" CODEX_HOME="$tmp/sidebar/.codex"

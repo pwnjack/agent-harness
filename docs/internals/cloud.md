@@ -18,7 +18,12 @@ exit 0
 
 The script always exits zero, because a failing one can stop the session from
 starting. The environment caches its result for about two days, so a harness
-change arrives when the cache expires or the script is edited.
+change arrives when the cache expires or the script is edited. A session that
+is already open keeps its copy; update it from inside:
+
+```bash
+git -C ~/.claude/harness pull --ff-only && bash ~/.claude/harness/setup.sh
+```
 
 Install the project's own toolchain in the same script. Keys go in the
 environment's network secrets, never in the script or its variables.
