@@ -169,6 +169,12 @@ if bash -- "$HOME/.claude/harness/setup.sh" > "$tmp/output" 2>&1 \
    && [ "$(readlink "$CLAUDE_CONFIG_DIR/skills/learn")" = "$repo/claude/skills/learn" ]; then
   ok 'fresh: setup run through ~/.claude/harness keeps the links'
 else no 'fresh: setup run through ~/.claude/harness keeps the links'; cat -- "$tmp/output"; fi
+# Any other path to the clone is the user's choice of path, symlink or not.
+ln -s -- "$repo" "$tmp/clone-alias"
+if bash -- "$tmp/clone-alias/setup.sh" > "$tmp/output" 2>&1 \
+   && [ "$(readlink "$HOME/.claude/harness")" = "$tmp/clone-alias" ]; then
+  ok 'fresh: setup run through another symlink moves the link there'
+else no 'fresh: setup run through another symlink moves the link there'; cat -- "$tmp/output"; fi
 
 # The Herdr sidebar layout and the Codex hooks reach their live files.
 export HOME="$tmp/sidebar" CLAUDE_CONFIG_DIR="$tmp/sidebar/.claude" CODEX_HOME="$tmp/sidebar/.codex"

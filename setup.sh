@@ -21,7 +21,7 @@ set -euo pipefail
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # Started through the harness link, wire what it points at, or the link would
 # be replaced by one pointing at itself.
-if [ -L "$HOME/.claude/harness" ] && [ "$repo" -ef "$HOME/.claude/harness" ]; then
+if [ -L "$repo" ] && [ "${repo##*/}" = harness ] && [ "${repo%/*}" -ef "$HOME/.claude" ]; then
   repo="$(cd -- "$HOME/.claude" && cd -- "$(readlink harness)" && pwd)"
 fi
 dry=false
