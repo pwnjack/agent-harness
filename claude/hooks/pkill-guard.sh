@@ -14,13 +14,16 @@
 # an f option and no bracketed pattern is refused. `echo pkill -f x` unquoted
 # is a known false refusal; "text $(pgrep -f x)" is let through.
 set -euo pipefail
+# Bash 5.2 would put the match back for an & in a replacement, and loop below.
+shopt -u patsub_replacement 2>/dev/null || true
 
 # shellcheck source=claude/hooks/command-text.sh
 . "$(dirname "${BASH_SOURCE[0]}")/command-text.sh"
 
 # Quoted strings become Q, or QB when they hold a bracketed character.
-# The longest match wins, so a "$(command)" may hold quoted strings itself.
-substitution='"\$\([^()]*\)"'
+# The longest match wins, so a "$(command)" may hold quoted strings itself;
+# they must be balanced, or it would run on to a later )" in the command.
+substitution='"\$\([[:space:]]*[^()"'\''[:space:]]([^()"'\'']|'\''[^'\'']*'\''|"[^"]*")*\)"'
 quoted="('[^']*'|\"[^\"]*\"|$substitution)"
 bracketed='\[[^]]+\]'
 while [[ $text =~ $quoted ]]; do
@@ -28,8 +31,7 @@ while [[ $text =~ $quoted ]]; do
   token=Q
   if [[ $match =~ ^$substitution$ ]]; then token=${match#?} token=${token%?}
   elif [[ $match =~ $bracketed ]]; then token=QB; fi
-  # Not ${text/...}: Bash 5.2 puts the match back for an & in the replacement.
-  text="${text%%"$match"*} $token ${text#*"$match"}"
+  text=${text/"$match"/ $token }
 done
 
 tool='(^|[[:space:]])([^[:space:]]*/)?(pkill|pgrep)([[:space:]].*)?$'

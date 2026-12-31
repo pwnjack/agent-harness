@@ -31,7 +31,8 @@ for c in 'pkill -f "next dev"' 'pkill -f next-server' 'sleep 1; pkill -9 -f "nex
          'cd /tmp && pgrep -fl vite' "pkill -f '[n]ext dev'; pkill -f node" "pkill -f node; pgrep -f '[n]ext'" \
          "pkill -f node; echo 'pgrep [x]'" '/usr/bin/pkill -f node' './pkill -f node' 'kill $(pgrep -f next)' \
          'kill "$(pgrep -f next)"' 'kill "$(pgrep -f "next dev")"' 'pid="$(pgrep -f next | head -1)"; kill "$pid"' \
-         'kill "$(pgrep -f next 2>&1)"' \
+         'kill "$(pgrep -f next 2>&1)"' 'kill "$(pgrep -f "(next|vite)")"' "kill \"\$(pgrep -f 'next (dev)')\"" \
+         'grep -F "$(" a.sh; pkill -f node; echo ")"' "x=\"\$(echo hi # don't)\"; pkill -f node; echo 'y'" \
          'kill `pgrep -f next`' 'sudo pkill -f node' 'timeout 5 pkill -f node' "echo start${nl}pkill -f node" \
          'sudo -u root pkill -f node' 'if pgrep -f node; then echo running; fi' \
          'for name in node; do pkill -f "$name"; done' 'pkill -fu1000 node' 'pgrep -fP1234 node' \
