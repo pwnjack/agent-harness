@@ -7,24 +7,29 @@
 #
 # A textual guard, not a shell parser. In order: heredoc bodies are dropped
 # and backslash-newlines turned into spaces (command-text.sh), quoted strings
-# replaced by Q (or QB when they hold a bracketed character), the rest cut
-# into simple commands at newlines, ; | & ( ) and backticks, comments and
-# redirections cut off. A pkill or pgrep word (bare or after a path) with an
-# f option and no bracketed pattern is refused. `echo pkill -f x` unquoted is
-# a known false refusal.
+# replaced by Q (or QB when they hold a bracketed character) unless the whole
+# string is one "$(command)", which runs and so only loses its quotes, the
+# rest cut into simple commands at newlines, ; | & ( ) and backticks, comments
+# and redirections cut off. A pkill or pgrep word (bare or after a path) with
+# an f option and no bracketed pattern is refused. `echo pkill -f x` unquoted
+# is a known false refusal; "text $(pgrep -f x)" is let through.
 set -euo pipefail
 
 # shellcheck source=claude/hooks/command-text.sh
 . "$(dirname "${BASH_SOURCE[0]}")/command-text.sh"
 
 # Quoted strings become Q, or QB when they hold a bracketed character.
-quoted="('[^']*'|\"[^\"]*\")"
+# The longest match wins, so a "$(command)" may hold quoted strings itself.
+substitution='"\$\([^()]*\)"'
+quoted="('[^']*'|\"[^\"]*\"|$substitution)"
 bracketed='\[[^]]+\]'
 while [[ $text =~ $quoted ]]; do
   match=${BASH_REMATCH[1]}
   token=Q
-  [[ $match =~ $bracketed ]] && token=QB
-  text=${text/"$match"/ $token }
+  if [[ $match =~ ^$substitution$ ]]; then token=${match#?} token=${token%?}
+  elif [[ $match =~ $bracketed ]]; then token=QB; fi
+  # Not ${text/...}: Bash 5.2 puts the match back for an & in the replacement.
+  text="${text%%"$match"*} $token ${text#*"$match"}"
 done
 
 tool='(^|[[:space:]])([^[:space:]]*/)?(pkill|pgrep)([[:space:]].*)?$'
