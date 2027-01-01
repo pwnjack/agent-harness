@@ -5,11 +5,11 @@ description: Close a session - verify the final state, remove what the session c
 
 # Wrap-up
 
-A cleanup task that ends in a report. When it finishes, everything this
-session created and no longer needs is gone, the tree is clean and synced,
-and the next session can start from memory alone. Run it only as the
-orchestrator in the main checkout; a leaf worker or a worktree session
-reports what it would clean instead. Nothing is pushed or merged unasked.
+When it finishes, everything this session created and no longer needs is
+gone, the tree is clean and synced, and the next session can start from
+memory. Run it only as the orchestrator in the main checkout; a leaf
+worker or a worktree session reports what it would clean instead. Nothing is
+pushed or merged unasked.
 
 ## Steps, in order
 
@@ -41,9 +41,10 @@ resumed or compacted session cannot know that, and skips none.
      `kill <pid>` in its own call. Never `pkill -f` a pattern: it kills the shell running it.
    - Files: remove this session's briefs, reports, scratchpad files and
      mockup directories in a call of their own, so a refused removal takes
-     no other command with it.
+     nothing else with it.
    - Git, in this order: switch the main checkout to the integration branch
-     (`main` unless the project names another). In each worktree of this
+     (`main` unless the project names another) and `git merge --ff-only
+     origin/<integration>`, so `-d` works. In each worktree of this
      session run `git status --short --ignored`: files this session put
      there go with it; a unique uncommitted change stays, with the worktree,
      under pending; so does a detached worktree whose commit no branch
