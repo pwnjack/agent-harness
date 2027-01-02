@@ -130,6 +130,8 @@ check "review: no independent reviewer reports pending, logs nothing, leaves the
   says "$here/review/SKILL.md" 'report independent review as pending, not passed: log nothing, leave PR status alone'
 check "wrap-up: fetches before comparing with the remote" \
   says "$here/wrap-up/SKILL.md" '`git fetch --prune` first, so every comparison below is against the live remote. `git status --short --branch` shows'
+check "wrap-up: brings the integration branch up to date before deleting" \
+  says "$here/wrap-up/SKILL.md" 'switch the main checkout to the integration branch (`main` unless the project names another) and `git merge --ff-only origin/<integration>`'
 check "wrap-up: keeps a detached worktree whose commit no branch holds" \
   says "$here/wrap-up/SKILL.md" 'so does a detached worktree whose commit no branch holds, which `git for-each-ref --contains HEAD refs/heads refs/remotes` printing nothing there shows'
 check "wrap-up: deletes a remote branch only at the tip it verified" \
